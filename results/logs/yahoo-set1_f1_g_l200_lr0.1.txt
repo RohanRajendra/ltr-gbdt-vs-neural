@@ -1,0 +1,37 @@
+yahoo-set1 fold 1: train 19944 q / 473134 docs, vali 2994 q, test 6983 q, 700 feats  (load 1s)
+[100] 23s
+[200] 37s
+[300] 47s
+[400] 58s
+[500] 68s
+[600] 79s
+[700] 90s
+[800] 101s
+[900] 111s
+[1000] 122s
+trees 300: vali ndcg@5 0.7336  test ndcg@5 0.7414
+trees 500: vali ndcg@5 0.7342  test ndcg@5 0.7422
+trees 1000: vali ndcg@5 0.7336  test ndcg@5 0.7409
+{
+  "dataset": "yahoo-set1",
+  "fold": 1,
+  "tag": "_g_l200_lr0.1",
+  "best_iter": 500,
+  "chosen_trees": 500,
+  "n_train_queries": 19944,
+  "n_train_queries_full": 19944,
+  "load_sec": 0.7,
+  "train_sec": 132.1,
+  "predict_ms_per_query": 0.186,
+  "n_test_queries": 6983,
+  "frac_test_queries_no_rel": 0.03551482170986682,
+  "ndcg@1_one": 0.7283,
+  "ndcg@1_zero": 0.6928,
+  "ndcg@1_skip": 0.7183,
+  "ndcg@5_one": 0.7514,
+  "ndcg@5_zero": 0.7159,
+  "ndcg@5_skip": 0.7422,
+  "ndcg@10_one": 0.7923,
+  "ndcg@10_zero": 0.7568,
+  "ndcg@10_skip": 0.7847
+}

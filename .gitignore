@@ -230,6 +230,7 @@ __marimo__/
 *.ckpt
 *.bin
 *.lgb
+*.lgb.txt
 wandb/
 .DS_Store
 

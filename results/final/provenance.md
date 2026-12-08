@@ -7,25 +7,25 @@ Times are EST. Code version = the `CODE_VERSION` line printed at the top of each
 ## Kaggle kernels (pushed together, Phase 1)
 | Kernel | Suite | Type | Pushed | Started | Finished | Status | Used? |
 |---|---|---|---|---|---|---|---|
-| `rohanrajendra12/lgbm-istella-l200` | `lgbm_istella_l200` | CPU | | | | | |
-| `rohanrajendra12/lgbm-istella-l500` | `lgbm_istella_l500` | CPU | | | | | |
-| `rohanrajendra12/lgbm-istella-l1000` | `lgbm_istella_l1000` | CPU | | | | | |
-| `rohanrajendra12/dasalc-istella` | `dasalc_istella` | GPU T4 | | | | | |
-| `rohanrajendra12/dasalc-web30k` | `dasalc_web30k` | GPU T4 | | | | | |
-| `rohanrajendra12/dasalc-yahoo-istellas` | `dasalc_yahoo_istellas` | GPU T4 | | | | | |
+| `rohanrajendra12/lgbm-istella-l200` | `lgbm_istella_l200` | CPU | Dec 7, 23:40 (first push 23:27 failed: old dataset version) | | | | |
+| `rohanrajendra12/lgbm-istella-l500` | `lgbm_istella_l500` | CPU | Dec 7, 23:40 (first push 23:27 failed: old dataset version) | | | | |
+| `rohanrajendra12/lgbm-istella-l1000` | `lgbm_istella_l1000` | CPU | Dec 7, 23:40 (first push 23:27 failed: old dataset version) | | | | |
+| `rohanrajendra12/dasalc-istella` | `dasalc_istella` | GPU T4 | Dec 7, 23:25 (may have the old dataset version) | | | | |
+| `rohanrajendra12/dasalc-web30k` | `dasalc_web30k` | GPU T4 | Dec 7, 23:25 | | | | |
+| `rohanrajendra12/dasalc-yahoo-istellas` | `dasalc_yahoo_istellas` | GPU T4 | not pushed: 23:25 refused, max 2 GPU sessions | | | | |
 
 ## Colab sessions
 | Session | Suite | Started | Finished | Used? |
 |---|---|---|---|---|
-| A | `dasalc_web30k` | | | |
+| A | `dasalc_web30k` | Dec 7, ~23:45 | Dec 8, ~01:41 | yes (T4) |
 | B | `dasalc_yahoo_istellas` | | | |
 | C | `dasalc_trainfrac_web30k` | | | |
 
 ## Laptop (M4)
 | Suite | Started | Finished | Notes |
 |---|---|---|---|
-| `lgbm_grid_web30k` | Dec 7, 20:59 | | |
-| `lgbm_grid_yahoo` | | | |
-| `lgbm_grid_web10k` | | | |
-| `lgbm_trainfrac_web30k` | | | needs the WEB30K grid winner |
+| `lgbm_grid_web30k` | Dec 7, 20:59 | Dec 8, 00:03 | winner l1000 lr0.01, 1000 trees |
+| `lgbm_grid_yahoo` | Dec 8, 00:03 | Dec 8, 01:06 | winner l1000 lr0.01, 1000 trees |
+| `lgbm_grid_web10k` | Dec 8, 01:06 | Dec 8, 01:43 | winner l200 lr0.01, 1000 trees |
+| `lgbm_trainfrac_web30k` | Dec 8, 01:43 | | needs the WEB30K grid winner |
 | `dasalc_small` | | | MPS |

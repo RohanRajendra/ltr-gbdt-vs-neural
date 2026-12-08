@@ -1,0 +1,72 @@
+MSLR-WEB30K f1 on cuda: 18919 train q, load 8s, log1p on, noise 1.5, attention on
+epoch 1: loss 392.1942  vali ndcg@5 0.4178  59s
+epoch 2: loss 384.2763  vali ndcg@5 0.4295  58s
+epoch 3: loss 383.8927  vali ndcg@5 0.4385  58s
+epoch 4: loss 383.6679  vali ndcg@5 0.4412  58s
+epoch 5: loss 383.5450  vali ndcg@5 0.4473  58s
+epoch 6: loss 383.3206  vali ndcg@5 0.4419  58s
+epoch 7: loss 383.1974  vali ndcg@5 0.4526  58s
+epoch 8: loss 383.5241  vali ndcg@5 0.4494  58s
+epoch 9: loss 383.2633  vali ndcg@5 0.4497  58s
+epoch 10: loss 383.2423  vali ndcg@5 0.4503  58s
+epoch 11: loss 383.3414  vali ndcg@5 0.4542  58s
+epoch 12: loss 383.1117  vali ndcg@5 0.4554  58s
+epoch 13: loss 383.0949  vali ndcg@5 0.4532  58s
+epoch 14: loss 382.9631  vali ndcg@5 0.4511  58s
+epoch 15: loss 383.1229  vali ndcg@5 0.4519  58s
+epoch 16: loss 383.1120  vali ndcg@5 0.4513  58s
+epoch 17: loss 383.0625  vali ndcg@5 0.4526  58s
+epoch 18: loss 382.9467  vali ndcg@5 0.4484  58s
+epoch 19: loss 383.0445  vali ndcg@5 0.4531  59s
+epoch 20: loss 382.8955  vali ndcg@5 0.4542  59s
+epoch 21: loss 383.0484  vali ndcg@5 0.4542  58s
+epoch 22: loss 383.0480  vali ndcg@5 0.4540  58s
+{
+  "dataset": "MSLR-WEB30K",
+  "fold": 1,
+  "log1p": true,
+  "device": "cuda",
+  "epochs_run": 22,
+  "stopped_by": "patience",
+  "n_train_queries": 18919,
+  "n_train_queries_full": 18919,
+  "best_vali_ndcg5": 0.4554,
+  "load_sec": 7.6,
+  "train_sec": 1284.1,
+  "epoch_sec": [
+    59.2,
+    57.9,
+    58.5,
+    58.2,
+    58.2,
+    58.2,
+    58.2,
+    58.2,
+    58.1,
+    58.3,
+    58.4,
+    58.3,
+    58.4,
+    58.4,
+    58.5,
+    58.4,
+    58.3,
+    58.4,
+    58.6,
+    58.6,
+    58.3,
+    58.2
+  ],
+  "predict_ms_per_query": 1.1068,
+  "gpu_name": "Tesla T4",
+  "peak_gpu_mem_gb": 2.45,
+  "ndcg@1_one": 0.4602,
+  "ndcg@1_zero": 0.4302,
+  "ndcg@1_skip": 0.4435,
+  "ndcg@5_one": 0.4533,
+  "ndcg@5_zero": 0.4234,
+  "ndcg@5_skip": 0.4364,
+  "ndcg@10_one": 0.4743,
+  "ndcg@10_zero": 0.4443,
+  "ndcg@10_skip": 0.458
+}

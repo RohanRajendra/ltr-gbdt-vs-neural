@@ -1,0 +1,108 @@
+MSLR-WEB30K f1 on cuda: 18919 train q, load 9s, log1p on, noise 1.5, attention on
+epoch 1: loss 387.6947  vali ndcg@5 0.4330  29s
+epoch 2: loss 384.1268  vali ndcg@5 0.4351  29s
+epoch 3: loss 383.7989  vali ndcg@5 0.4423  28s
+epoch 4: loss 383.6204  vali ndcg@5 0.4444  28s
+epoch 5: loss 383.5122  vali ndcg@5 0.4486  29s
+epoch 6: loss 383.3253  vali ndcg@5 0.4466  29s
+epoch 7: loss 383.1834  vali ndcg@5 0.4532  29s
+epoch 8: loss 383.4708  vali ndcg@5 0.4513  29s
+epoch 9: loss 383.2347  vali ndcg@5 0.4506  29s
+epoch 10: loss 383.2422  vali ndcg@5 0.4477  29s
+epoch 11: loss 383.3039  vali ndcg@5 0.4516  29s
+epoch 12: loss 383.0891  vali ndcg@5 0.4549  28s
+epoch 13: loss 383.0581  vali ndcg@5 0.4567  28s
+epoch 14: loss 383.0002  vali ndcg@5 0.4492  28s
+epoch 15: loss 383.1127  vali ndcg@5 0.4546  29s
+epoch 16: loss 383.1059  vali ndcg@5 0.4538  28s
+epoch 17: loss 383.0260  vali ndcg@5 0.4528  28s
+epoch 18: loss 382.9384  vali ndcg@5 0.4503  29s
+epoch 19: loss 383.0295  vali ndcg@5 0.4575  28s
+epoch 20: loss 382.8823  vali ndcg@5 0.4573  29s
+epoch 21: loss 383.0325  vali ndcg@5 0.4597  29s
+epoch 22: loss 383.0335  vali ndcg@5 0.4579  29s
+epoch 23: loss 383.0656  vali ndcg@5 0.4526  29s
+epoch 24: loss 382.9028  vali ndcg@5 0.4577  29s
+epoch 25: loss 382.9652  vali ndcg@5 0.4528  29s
+epoch 26: loss 382.8761  vali ndcg@5 0.4534  28s
+epoch 27: loss 382.9250  vali ndcg@5 0.4580  28s
+epoch 28: loss 382.8962  vali ndcg@5 0.4605  28s
+epoch 29: loss 382.8156  vali ndcg@5 0.4580  29s
+epoch 30: loss 382.7406  vali ndcg@5 0.4554  29s
+epoch 31: loss 383.0522  vali ndcg@5 0.4558  29s
+epoch 32: loss 382.7391  vali ndcg@5 0.4597  29s
+epoch 33: loss 382.8495  vali ndcg@5 0.4576  28s
+epoch 34: loss 382.8831  vali ndcg@5 0.4594  28s
+epoch 35: loss 382.6949  vali ndcg@5 0.4578  28s
+epoch 36: loss 382.7824  vali ndcg@5 0.4627  28s
+epoch 37: loss 382.6105  vali ndcg@5 0.4592  28s
+epoch 38: loss 382.8121  vali ndcg@5 0.4629  28s
+epoch 39: loss 382.5721  vali ndcg@5 0.4616  29s
+epoch 40: loss 382.6949  vali ndcg@5 0.4602  28s
+{
+  "dataset": "MSLR-WEB30K",
+  "fold": 1,
+  "log1p": true,
+  "device": "cuda",
+  "epochs_run": 40,
+  "stopped_by": "epochs",
+  "n_train_queries": 18919,
+  "n_train_queries_full": 18919,
+  "best_vali_ndcg5": 0.4629,
+  "load_sec": 8.6,
+  "train_sec": 1143.4,
+  "epoch_sec": [
+    28.7,
+    29.2,
+    28.3,
+    28.4,
+    28.8,
+    28.7,
+    28.7,
+    28.7,
+    28.6,
+    28.7,
+    28.7,
+    28.5,
+    28.5,
+    28.5,
+    28.7,
+    28.5,
+    28.5,
+    28.6,
+    28.5,
+    28.6,
+    28.6,
+    28.6,
+    28.7,
+    28.6,
+    28.6,
+    28.5,
+    28.5,
+    28.5,
+    28.6,
+    28.6,
+    28.6,
+    28.6,
+    28.5,
+    28.5,
+    28.5,
+    28.5,
+    28.5,
+    28.5,
+    28.6,
+    28.5
+  ],
+  "predict_ms_per_query": 0.5877,
+  "gpu_name": "Tesla T4",
+  "peak_gpu_mem_gb": 1.42,
+  "ndcg@1_one": 0.469,
+  "ndcg@1_zero": 0.439,
+  "ndcg@1_skip": 0.4526,
+  "ndcg@5_one": 0.4589,
+  "ndcg@5_zero": 0.4289,
+  "ndcg@5_skip": 0.4421,
+  "ndcg@10_one": 0.481,
+  "ndcg@10_zero": 0.451,
+  "ndcg@10_skip": 0.465
+}
