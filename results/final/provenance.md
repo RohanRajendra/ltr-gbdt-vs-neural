@@ -17,7 +17,7 @@ Times are EST. Code version = the `CODE_VERSION` line printed at the top of each
 ## Colab sessions
 | Session | Suite | Started | Finished | Used? |
 |---|---|---|---|---|
-| A | `dasalc_web30k` | Dec 7, ~23:45 | | |
+| A | `dasalc_web30k` | Dec 7, ~23:45 | Dec 8, ~01:41 | yes (T4) |
 | B | `dasalc_yahoo_istellas` | | | |
 | C | `dasalc_trainfrac_web30k` | | | |
 

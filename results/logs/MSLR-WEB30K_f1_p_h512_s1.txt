@@ -1,0 +1,72 @@
+MSLR-WEB30K f1 on cuda: 18919 train q, load 8s, log1p on, noise 1.5, attention on
+epoch 1: loss 385.7758  vali ndcg@5 0.4387  20s
+epoch 2: loss 383.9744  vali ndcg@5 0.4474  20s
+epoch 3: loss 383.7509  vali ndcg@5 0.4506  21s
+epoch 4: loss 383.6505  vali ndcg@5 0.4489  20s
+epoch 5: loss 383.6755  vali ndcg@5 0.4475  20s
+epoch 6: loss 383.3357  vali ndcg@5 0.4503  20s
+epoch 7: loss 383.5021  vali ndcg@5 0.4491  20s
+epoch 8: loss 383.3060  vali ndcg@5 0.4490  20s
+epoch 9: loss 383.4587  vali ndcg@5 0.4551  20s
+epoch 10: loss 383.1570  vali ndcg@5 0.4564  20s
+epoch 11: loss 383.0665  vali ndcg@5 0.4565  20s
+epoch 12: loss 383.1195  vali ndcg@5 0.4570  20s
+epoch 13: loss 383.1010  vali ndcg@5 0.4537  20s
+epoch 14: loss 383.1424  vali ndcg@5 0.4515  20s
+epoch 15: loss 382.9956  vali ndcg@5 0.4539  20s
+epoch 16: loss 383.0267  vali ndcg@5 0.4550  20s
+epoch 17: loss 382.9380  vali ndcg@5 0.4562  20s
+epoch 18: loss 383.0707  vali ndcg@5 0.4522  20s
+epoch 19: loss 383.0391  vali ndcg@5 0.4540  20s
+epoch 20: loss 382.9120  vali ndcg@5 0.4540  20s
+epoch 21: loss 382.7972  vali ndcg@5 0.4533  20s
+epoch 22: loss 382.9293  vali ndcg@5 0.4563  20s
+{
+  "dataset": "MSLR-WEB30K",
+  "fold": 1,
+  "log1p": true,
+  "device": "cuda",
+  "epochs_run": 22,
+  "stopped_by": "patience",
+  "n_train_queries": 18919,
+  "n_train_queries_full": 18919,
+  "best_vali_ndcg5": 0.457,
+  "load_sec": 7.9,
+  "train_sec": 441.7,
+  "epoch_sec": [
+    20.5,
+    20.1,
+    20.9,
+    19.8,
+    19.6,
+    20.0,
+    19.9,
+    20.3,
+    19.8,
+    19.8,
+    20.2,
+    19.9,
+    20.2,
+    20.0,
+    20.1,
+    20.3,
+    19.9,
+    20.2,
+    19.9,
+    19.9,
+    20.4,
+    19.9
+  ],
+  "predict_ms_per_query": 0.4457,
+  "gpu_name": "Tesla T4",
+  "peak_gpu_mem_gb": 0.94,
+  "ndcg@1_one": 0.4631,
+  "ndcg@1_zero": 0.4332,
+  "ndcg@1_skip": 0.4465,
+  "ndcg@5_one": 0.4562,
+  "ndcg@5_zero": 0.4262,
+  "ndcg@5_skip": 0.4394,
+  "ndcg@10_one": 0.4761,
+  "ndcg@10_zero": 0.4462,
+  "ndcg@10_skip": 0.4599
+}
