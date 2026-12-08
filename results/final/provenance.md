@@ -24,8 +24,8 @@ Times are EST. Code version = the `CODE_VERSION` line printed at the top of each
 ## Laptop (M4)
 | Suite | Started | Finished | Notes |
 |---|---|---|---|
-| `lgbm_grid_web30k` | Dec 7, 20:59 | | |
-| `lgbm_grid_yahoo` | | | |
-| `lgbm_grid_web10k` | | | |
-| `lgbm_trainfrac_web30k` | | | needs the WEB30K grid winner |
+| `lgbm_grid_web30k` | Dec 7, 20:59 | Dec 8, 00:03 | winner l1000 lr0.01, 1000 trees |
+| `lgbm_grid_yahoo` | Dec 8, 00:03 | Dec 8, 01:06 | winner l1000 lr0.01, 1000 trees |
+| `lgbm_grid_web10k` | Dec 8, 01:06 | Dec 8, 01:43 | winner l200 lr0.01, 1000 trees |
+| `lgbm_trainfrac_web30k` | Dec 8, 01:43 | | needs the WEB30K grid winner |
 | `dasalc_small` | | | MPS |

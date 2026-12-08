@@ -1,0 +1,37 @@
+MSLR-WEB10K fold 1: train 6000 q / 723412 docs, vali 2000 q, test 2000 q, 136 feats  (load 0s)
+[100] 23s
+[200] 45s
+[300] 64s
+[400] 86s
+[500] 110s
+[600] 135s
+[700] 160s
+[800] 184s
+[900] 212s
+[1000] 240s
+trees 300: vali ndcg@5 0.3270  test ndcg@5 0.3230
+trees 500: vali ndcg@5 0.3369  test ndcg@5 0.3280
+trees 1000: vali ndcg@5 0.2632  test ndcg@5 0.2587
+{
+  "dataset": "MSLR-WEB10K",
+  "fold": 1,
+  "tag": "_g_l1000_lr0.5",
+  "best_iter": 500,
+  "chosen_trees": 500,
+  "n_train_queries": 6000,
+  "n_train_queries_full": 6000,
+  "load_sec": 0.2,
+  "train_sec": 291.8,
+  "predict_ms_per_query": 2.5289,
+  "n_test_queries": 2000,
+  "frac_test_queries_no_rel": 0.036,
+  "ndcg@1_one": 0.3315,
+  "ndcg@1_zero": 0.2955,
+  "ndcg@1_skip": 0.3065,
+  "ndcg@5_one": 0.3522,
+  "ndcg@5_zero": 0.3162,
+  "ndcg@5_skip": 0.328,
+  "ndcg@10_one": 0.3807,
+  "ndcg@10_zero": 0.3447,
+  "ndcg@10_skip": 0.3576
+}
