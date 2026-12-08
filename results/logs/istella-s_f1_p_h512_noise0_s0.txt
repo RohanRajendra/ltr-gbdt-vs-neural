@@ -1,0 +1,106 @@
+istella-s f1 on cuda: 19245 train q, load 581s, log1p on, noise 0.0, attention on
+epoch 1: loss 94.6835  vali ndcg@5 0.6456  17s
+epoch 2: loss 89.0320  vali ndcg@5 0.6607  16s
+epoch 3: loss 88.0227  vali ndcg@5 0.6709  16s
+epoch 4: loss 87.1995  vali ndcg@5 0.6710  16s
+epoch 5: loss 86.6804  vali ndcg@5 0.6766  16s
+epoch 6: loss 86.2545  vali ndcg@5 0.6726  16s
+epoch 7: loss 85.9551  vali ndcg@5 0.6781  17s
+epoch 8: loss 85.6464  vali ndcg@5 0.6844  17s
+epoch 9: loss 85.3789  vali ndcg@5 0.6835  17s
+epoch 10: loss 84.9560  vali ndcg@5 0.6874  17s
+epoch 11: loss 84.7539  vali ndcg@5 0.6865  16s
+epoch 12: loss 84.4485  vali ndcg@5 0.6853  17s
+epoch 13: loss 84.1579  vali ndcg@5 0.6814  17s
+epoch 14: loss 83.9145  vali ndcg@5 0.6909  16s
+epoch 15: loss 83.6692  vali ndcg@5 0.6889  17s
+epoch 16: loss 83.3940  vali ndcg@5 0.6909  17s
+epoch 17: loss 83.1375  vali ndcg@5 0.6915  17s
+epoch 18: loss 82.9379  vali ndcg@5 0.6911  16s
+epoch 19: loss 82.6800  vali ndcg@5 0.6869  16s
+epoch 20: loss 82.4455  vali ndcg@5 0.6882  16s
+epoch 21: loss 82.2102  vali ndcg@5 0.6863  16s
+epoch 22: loss 81.9526  vali ndcg@5 0.6922  16s
+epoch 23: loss 81.7095  vali ndcg@5 0.6876  17s
+epoch 24: loss 81.5387  vali ndcg@5 0.6882  17s
+epoch 25: loss 81.3182  vali ndcg@5 0.6895  17s
+epoch 26: loss 81.1156  vali ndcg@5 0.6923  16s
+epoch 27: loss 80.8793  vali ndcg@5 0.6916  16s
+epoch 28: loss 80.6692  vali ndcg@5 0.6888  16s
+epoch 29: loss 80.4943  vali ndcg@5 0.6926  16s
+epoch 30: loss 80.2797  vali ndcg@5 0.6872  17s
+epoch 31: loss 80.1968  vali ndcg@5 0.6876  17s
+epoch 32: loss 79.9307  vali ndcg@5 0.6886  17s
+epoch 33: loss 79.7739  vali ndcg@5 0.6857  16s
+epoch 34: loss 79.6416  vali ndcg@5 0.6921  16s
+epoch 35: loss 79.4873  vali ndcg@5 0.6859  16s
+epoch 36: loss 79.3234  vali ndcg@5 0.6853  16s
+epoch 37: loss 79.1957  vali ndcg@5 0.6836  17s
+epoch 38: loss 79.0141  vali ndcg@5 0.6852  17s
+epoch 39: loss 78.9049  vali ndcg@5 0.6839  17s
+{
+  "dataset": "istella-s",
+  "fold": 1,
+  "log1p": true,
+  "device": "cuda",
+  "epochs_run": 39,
+  "stopped_by": "patience",
+  "n_train_queries": 19245,
+  "n_train_queries_full": 19245,
+  "best_vali_ndcg5": 0.6926,
+  "load_sec": 580.7,
+  "train_sec": 645.0,
+  "epoch_sec": [
+    16.9,
+    15.9,
+    15.7,
+    15.9,
+    16.1,
+    16.4,
+    16.6,
+    16.7,
+    17.0,
+    16.8,
+    16.2,
+    16.6,
+    16.6,
+    16.3,
+    16.9,
+    17.0,
+    17.0,
+    16.4,
+    16.4,
+    16.5,
+    16.4,
+    16.5,
+    16.9,
+    17.0,
+    16.6,
+    16.4,
+    16.3,
+    16.3,
+    16.4,
+    16.8,
+    17.0,
+    16.8,
+    16.4,
+    16.3,
+    16.4,
+    16.4,
+    16.6,
+    17.0,
+    17.0
+  ],
+  "predict_ms_per_query": 0.3502,
+  "gpu_name": "Tesla T4",
+  "peak_gpu_mem_gb": 0.87,
+  "ndcg@1_one": 0.6729,
+  "ndcg@1_zero": 0.6678,
+  "ndcg@1_skip": 0.6712,
+  "ndcg@5_one": 0.6834,
+  "ndcg@5_zero": 0.6782,
+  "ndcg@5_skip": 0.6817,
+  "ndcg@10_one": 0.7521,
+  "ndcg@10_zero": 0.7469,
+  "ndcg@10_skip": 0.7508
+}

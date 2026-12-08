@@ -1,0 +1,130 @@
+yahoo-set1 f1 on cuda: 19944 train q, load 14s, log1p off, noise 1.5, attention on
+epoch 1: loss 103.1007  vali ndcg@5 0.6981  10s
+epoch 2: loss 102.6627  vali ndcg@5 0.7016  10s
+epoch 3: loss 102.5971  vali ndcg@5 0.7065  9s
+epoch 4: loss 102.5430  vali ndcg@5 0.7069  10s
+epoch 5: loss 102.5584  vali ndcg@5 0.7090  10s
+epoch 6: loss 102.5033  vali ndcg@5 0.7073  9s
+epoch 7: loss 102.4812  vali ndcg@5 0.7104  9s
+epoch 8: loss 102.4587  vali ndcg@5 0.7102  10s
+epoch 9: loss 102.4463  vali ndcg@5 0.7098  9s
+epoch 10: loss 102.3972  vali ndcg@5 0.7113  9s
+epoch 11: loss 102.4205  vali ndcg@5 0.7141  9s
+epoch 12: loss 102.3851  vali ndcg@5 0.7105  9s
+epoch 13: loss 102.3780  vali ndcg@5 0.7124  10s
+epoch 14: loss 102.3757  vali ndcg@5 0.7145  9s
+epoch 15: loss 102.3872  vali ndcg@5 0.7111  9s
+epoch 16: loss 102.3474  vali ndcg@5 0.7141  10s
+epoch 17: loss 102.3207  vali ndcg@5 0.7112  9s
+epoch 18: loss 102.3427  vali ndcg@5 0.7150  9s
+epoch 19: loss 102.3148  vali ndcg@5 0.7163  10s
+epoch 20: loss 102.3138  vali ndcg@5 0.7177  9s
+epoch 21: loss 102.3341  vali ndcg@5 0.7145  9s
+epoch 22: loss 102.2735  vali ndcg@5 0.7175  10s
+epoch 23: loss 102.2856  vali ndcg@5 0.7179  9s
+epoch 24: loss 102.2472  vali ndcg@5 0.7164  9s
+epoch 25: loss 102.2601  vali ndcg@5 0.7146  10s
+epoch 26: loss 102.2825  vali ndcg@5 0.7171  9s
+epoch 27: loss 102.2669  vali ndcg@5 0.7147  9s
+epoch 28: loss 102.2947  vali ndcg@5 0.7188  9s
+epoch 29: loss 102.2425  vali ndcg@5 0.7175  9s
+epoch 30: loss 102.2302  vali ndcg@5 0.7178  10s
+epoch 31: loss 102.2076  vali ndcg@5 0.7155  9s
+epoch 32: loss 102.2029  vali ndcg@5 0.7182  9s
+epoch 33: loss 102.1907  vali ndcg@5 0.7179  10s
+epoch 34: loss 102.1777  vali ndcg@5 0.7181  9s
+epoch 35: loss 102.2169  vali ndcg@5 0.7187  9s
+epoch 36: loss 102.1775  vali ndcg@5 0.7171  10s
+epoch 37: loss 102.2357  vali ndcg@5 0.7193  9s
+epoch 38: loss 102.2090  vali ndcg@5 0.7193  9s
+epoch 39: loss 102.1731  vali ndcg@5 0.7176  10s
+epoch 40: loss 102.1781  vali ndcg@5 0.7177  9s
+epoch 41: loss 102.1817  vali ndcg@5 0.7196  9s
+epoch 42: loss 102.1743  vali ndcg@5 0.7172  9s
+epoch 43: loss 102.1396  vali ndcg@5 0.7188  9s
+epoch 44: loss 102.1593  vali ndcg@5 0.7196  10s
+epoch 45: loss 102.1459  vali ndcg@5 0.7183  9s
+epoch 46: loss 102.1394  vali ndcg@5 0.7170  9s
+epoch 47: loss 102.1351  vali ndcg@5 0.7193  10s
+epoch 48: loss 102.1214  vali ndcg@5 0.7173  9s
+epoch 49: loss 102.1410  vali ndcg@5 0.7175  9s
+epoch 50: loss 102.1054  vali ndcg@5 0.7172  10s
+epoch 51: loss 102.0927  vali ndcg@5 0.7194  9s
+{
+  "dataset": "yahoo-set1",
+  "fold": 1,
+  "log1p": false,
+  "device": "cuda",
+  "epochs_run": 51,
+  "stopped_by": "patience",
+  "n_train_queries": 19944,
+  "n_train_queries_full": 19944,
+  "best_vali_ndcg5": 0.7196,
+  "load_sec": 13.9,
+  "train_sec": 479.4,
+  "epoch_sec": [
+    9.9,
+    9.6,
+    9.3,
+    9.5,
+    9.7,
+    9.3,
+    9.4,
+    9.5,
+    9.3,
+    9.3,
+    9.4,
+    9.4,
+    9.6,
+    9.2,
+    9.4,
+    9.7,
+    9.1,
+    9.4,
+    9.5,
+    9.2,
+    9.4,
+    9.5,
+    9.2,
+    9.2,
+    9.5,
+    9.2,
+    9.3,
+    9.2,
+    9.3,
+    9.6,
+    9.2,
+    9.4,
+    9.5,
+    9.3,
+    9.4,
+    9.5,
+    9.2,
+    9.3,
+    9.5,
+    9.3,
+    9.3,
+    9.3,
+    9.3,
+    9.6,
+    9.4,
+    9.4,
+    9.7,
+    9.3,
+    9.4,
+    9.6,
+    9.2
+  ],
+  "predict_ms_per_query": 0.3542,
+  "gpu_name": "Tesla T4",
+  "peak_gpu_mem_gb": 0.69,
+  "ndcg@1_one": 0.6992,
+  "ndcg@1_zero": 0.6636,
+  "ndcg@1_skip": 0.6881,
+  "ndcg@5_one": 0.7276,
+  "ndcg@5_zero": 0.6921,
+  "ndcg@5_skip": 0.7176,
+  "ndcg@10_one": 0.7734,
+  "ndcg@10_zero": 0.7379,
+  "ndcg@10_skip": 0.765
+}
