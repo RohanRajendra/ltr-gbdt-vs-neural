@@ -1,0 +1,26 @@
+loading MQ2007 (first load parses the text files: ~5 min for WEB30K, ~30 min for full Istella; then it uses the .npz cache)
+MQ2007 fold 1: train 1017 q / 42158 docs, vali 339 q, test 336 q, 46 feats  (load 0s)
+[100]	vali's ndcg@5: 0.553799	vali's ndcg@10: 0.587465
+{
+  "dataset": "MQ2007",
+  "fold": 1,
+  "tag": "_es_l31",
+  "best_iter": 39,
+  "chosen_trees": 39,
+  "n_train_queries": 1017,
+  "n_train_queries_full": 1017,
+  "load_sec": 0.0,
+  "train_sec": 0.8,
+  "predict_ms_per_query": 0.0113,
+  "n_test_queries": 336,
+  "frac_test_queries_no_rel": 0.13690476190476192,
+  "ndcg@1_one": 0.5823,
+  "ndcg@1_zero": 0.4454,
+  "ndcg@1_skip": 0.5161,
+  "ndcg@5_one": 0.5837,
+  "ndcg@5_zero": 0.4468,
+  "ndcg@5_skip": 0.5177,
+  "ndcg@10_one": 0.6033,
+  "ndcg@10_zero": 0.4664,
+  "ndcg@10_skip": 0.5404
+}

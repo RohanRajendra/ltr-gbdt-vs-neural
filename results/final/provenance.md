@@ -8,10 +8,10 @@ Times are EST. Code version = the `CODE_VERSION` line printed at the top of each
 | Kernel | Suite | Type | Pushed | Started | Finished | Status | Used? |
 |---|---|---|---|---|---|---|---|
 | `rohanrajendra12/lgbm-istella-l200` | `lgbm_istella_l200` | CPU | Dec 7, 23:40 (first push 23:27 failed: old dataset version) | | Dec 8, ~01:45 | complete | yes: `results/kaggle_lgbm_istella_l200/` |
-| `rohanrajendra12/lgbm-istella-l500` | `lgbm_istella_l500` | CPU | Dec 7, 23:40 (first push 23:27 failed: old dataset version) | | | | |
-| `rohanrajendra12/lgbm-istella-l1000` | `lgbm_istella_l1000` | CPU | Dec 7, 23:40 (first push 23:27 failed: old dataset version) | | | | |
-| `rohanrajendra12/dasalc-istella` | `dasalc_istella` | GPU T4 | Dec 7, 23:25 (may have the old dataset version) | | | | |
-| `rohanrajendra12/dasalc-web30k` | `dasalc_web30k` | GPU T4 | Dec 7, 23:25 | | | | |
+| `rohanrajendra12/lgbm-istella-l500` | `lgbm_istella_l500` | CPU | Dec 7, 23:40 (first push 23:27 failed: old dataset version) | | Dec 8 (154 min run) | complete | yes: `results/kaggle_lgbm_istella_l500/` |
+| `rohanrajendra12/lgbm-istella-l1000` | `lgbm_istella_l1000` | CPU | Dec 7, 23:40 (first push 23:27 failed: old dataset version) | | Dec 8 (186 min run) | complete | yes: `results/kaggle_lgbm_istella_l1000/`; **grid winner l1000 lr0.05** (vali 71.62, test 71.16) |
+| `rohanrajendra12/dasalc-istella` | `dasalc_istella` | GPU T4 | Dec 7, 23:25 (may have the old dataset version) | | | error | no: Colab D and E4 used |
+| `rohanrajendra12/dasalc-web30k` | `dasalc_web30k` | GPU T4 | Dec 7, 23:25 | | | complete | no: Colab A used; output not downloaded |
 | `rohanrajendra12/dasalc-yahoo-istellas` | `dasalc_yahoo_istellas` | GPU T4 | not pushed: 23:25 refused, max 2 GPU sessions | | | | |
 
 ## Colab sessions
@@ -34,6 +34,8 @@ Times are EST. Code version = the `CODE_VERSION` line printed at the top of each
 | `lgbm_grid_web10k` | Dec 8, 01:06 | Dec 8, 01:43 | winner l200 lr0.01, 1000 trees |
 | `lgbm_trainfrac_web30k` | Dec 8, 01:43 | Dec 8, 01:56 | needs the WEB30K grid winner |
 | `dasalc_small` | Dec 8, 01:56 | Dec 8, 02:19 | MPS; noise 0 and paper config |
+| `lgbm_small` | Dec 8, ~09:52 | Dec 8, ~09:52 | MQ2007/MQ2008 original setting (31 leaves, early stopping) rerun with saved scores; same NDCG as before |
+| `lgbm_grid_istella_s` | Dec 8, ~09:53 | Dec 8, ~10:40 | winner l1000 lr0.05, 1000 trees (test 71.93) |
 
 Session E ran the four `dasalc_long_*` suites in parallel on one L4 (`notebooks/colab_E_all_long_parallel.ipynb`,
 one suite loading at a time). Earlier attempts that morning were cut off by Colab (no L4 capacity), not by the code.

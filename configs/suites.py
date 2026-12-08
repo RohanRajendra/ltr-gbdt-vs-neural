@@ -107,6 +107,11 @@ SUITES: dict[str, list] = {
     "lgbm_trainfrac_web30k": [(f"_frac{f}_s0", "run_lgbm.py", lgbm_winner_frac(f)) for f in (0.1, 0.3)],
     # Kaggle CPU, full Istella (needs ~20 GB RAM): one kernel per leaves value.
     **{f"lgbm_istella_l{l}": lgbm_grid("istella", leaves=(l,), lrs=(0.05, 0.1)) for l in LEAVES},
+    # Laptop, added Dec 8 for the analysis: Istella-S gets the same grid as full Istella, and
+    # MQ2007/MQ2008 rerun their original setting (31 leaves, early stopping) with saved scores.
+    "lgbm_grid_istella_s": lgbm_grid("istella-s", lrs=(0.05, 0.1)),
+    "lgbm_small": [("_es_l31", "run_lgbm.py", [d, "--leaves", "31", "--min-leaf", "20", "--save-scores"])
+                   for d in ("MQ2007", "MQ2008")],
     # GPU (Colab A, Kaggle duplicate).
     "dasalc_web30k": [
         ("_p_h512_s0", "run_dasalc.py", dasalc("MSLR-WEB30K", 60)),
@@ -155,6 +160,7 @@ DATA = {
     "lgbm_grid_web30k": ["MSLR-WEB30K"], "lgbm_grid_yahoo": ["yahoo-set1"],
     "lgbm_grid_web10k": ["MSLR-WEB10K"], "lgbm_trainfrac_web30k": ["MSLR-WEB30K"],
     **{f"lgbm_istella_l{l}": ["istella"] for l in LEAVES},
+    "lgbm_grid_istella_s": ["istella-s"], "lgbm_small": ["MQ2007", "MQ2008"],
     "dasalc_web30k": ["MSLR-WEB30K"], "dasalc_yahoo_istellas": ["yahoo-set1", "istella-s"],
     "dasalc_istella": ["istella"], "dasalc_trainfrac_web30k": ["MSLR-WEB30K"],
     "dasalc_small": ["MQ2007", "MQ2008", "MSLR-WEB10K"],
