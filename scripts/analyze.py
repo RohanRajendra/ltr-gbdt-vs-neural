@@ -476,7 +476,9 @@ def list_size(sel: dict, full="_long_h512_noise0_full", base="_long_h512_noise0"
     d, lg = sel[ds]["data"], sel[ds]["lgbm"]
     def runs_of(cfg):
         return [Run(p) for p in sorted((RESULTS / "dasalc").glob(f"{ds}_f1{cfg}_s[0-9].json"))]
-    F, B = runs_of(full), runs_of(base)
+    F = runs_of(full)
+    seeds = {r.r["args"]["seed"] for r in F}
+    B = [r for r in runs_of(base) if r.r["args"]["seed"] in seeds]  # same seeds on both sides
     if not F:
         print("list-size experiment: no results yet", flush=True)
         return
