@@ -1,0 +1,88 @@
+istella f1 on cuda: 20845 train q, load 34s, log1p on, noise 1.5, attention on
+epoch 1: loss 73.0851  vali ndcg@5 0.5403  13s
+epoch 2: loss 69.5628  vali ndcg@5 0.5549  13s
+epoch 3: loss 68.4992  vali ndcg@5 0.5537  13s
+epoch 4: loss 67.8017  vali ndcg@5 0.5617  13s
+epoch 5: loss 67.5429  vali ndcg@5 0.5612  13s
+epoch 6: loss 67.2164  vali ndcg@5 0.5574  13s
+epoch 7: loss 67.3395  vali ndcg@5 0.5635  13s
+epoch 8: loss 66.8542  vali ndcg@5 0.5633  13s
+epoch 9: loss 66.7424  vali ndcg@5 0.5648  13s
+epoch 10: loss 66.6095  vali ndcg@5 0.5569  13s
+epoch 11: loss 66.4228  vali ndcg@5 0.5715  13s
+epoch 12: loss 66.4046  vali ndcg@5 0.5693  13s
+epoch 13: loss 66.1284  vali ndcg@5 0.5676  13s
+epoch 14: loss 65.7761  vali ndcg@5 0.5734  13s
+epoch 15: loss 65.9378  vali ndcg@5 0.5689  13s
+epoch 16: loss 65.8017  vali ndcg@5 0.5687  13s
+epoch 17: loss 65.7792  vali ndcg@5 0.5735  13s
+epoch 18: loss 65.7983  vali ndcg@5 0.5683  13s
+epoch 19: loss 65.5729  vali ndcg@5 0.5706  13s
+epoch 20: loss 65.5244  vali ndcg@5 0.5754  13s
+epoch 21: loss 65.6401  vali ndcg@5 0.5659  13s
+epoch 22: loss 65.3482  vali ndcg@5 0.5692  13s
+epoch 23: loss 65.3933  vali ndcg@5 0.5709  13s
+epoch 24: loss 65.2185  vali ndcg@5 0.5720  13s
+epoch 25: loss 65.0766  vali ndcg@5 0.5740  13s
+epoch 26: loss 64.9481  vali ndcg@5 0.5696  13s
+epoch 27: loss 65.1424  vali ndcg@5 0.5696  13s
+epoch 28: loss 65.0165  vali ndcg@5 0.5723  13s
+epoch 29: loss 64.9652  vali ndcg@5 0.5725  13s
+epoch 30: loss 64.9754  vali ndcg@5 0.5730  13s
+{
+  "dataset": "istella",
+  "fold": 1,
+  "log1p": true,
+  "device": "cuda",
+  "epochs_run": 30,
+  "stopped_by": "patience",
+  "n_train_queries": 20845,
+  "n_train_queries_full": 20845,
+  "best_vali_ndcg5": 0.5754,
+  "load_sec": 34.0,
+  "train_sec": 383.6,
+  "epoch_sec": [
+    13.2,
+    12.7,
+    12.8,
+    12.8,
+    12.8,
+    12.7,
+    12.7,
+    12.7,
+    12.8,
+    12.8,
+    12.8,
+    12.8,
+    12.8,
+    12.7,
+    12.8,
+    12.7,
+    12.8,
+    12.8,
+    12.8,
+    12.8,
+    12.8,
+    12.8,
+    12.8,
+    12.8,
+    12.8,
+    12.8,
+    12.8,
+    12.8,
+    12.8,
+    12.8
+  ],
+  "predict_ms_per_query": 0.4555,
+  "gpu_name": "NVIDIA L4",
+  "peak_gpu_mem_gb": 1.06,
+  "ndcg@1_one": 0.6057,
+  "ndcg@1_zero": 0.6043,
+  "ndcg@1_skip": 0.6051,
+  "ndcg@5_one": 0.5709,
+  "ndcg@5_zero": 0.5694,
+  "ndcg@5_skip": 0.5702,
+  "ndcg@10_one": 0.6192,
+  "ndcg@10_zero": 0.6177,
+  "ndcg@10_skip": 0.6186
+}
