@@ -1,0 +1,103 @@
+loading MSLR-WEB30K (first load parses the text files: ~5 min for WEB30K, ~30 min for full Istella; then it uses the .npz cache)
+MSLR-WEB30K f1 on cuda: 18919 train q, load 324s, log1p on, noise 0.0, attention on
+epoch 1: loss 416.1503  vali ndcg@5 0.4706  44s
+epoch 2: loss 413.7692  vali ndcg@5 0.4809  44s
+epoch 3: loss 413.3599  vali ndcg@5 0.4810  45s
+epoch 4: loss 412.9916  vali ndcg@5 0.4881  45s
+epoch 5: loss 412.7596  vali ndcg@5 0.4934  44s
+epoch 6: loss 412.5531  vali ndcg@5 0.4918  44s
+epoch 7: loss 412.5982  vali ndcg@5 0.4946  45s
+epoch 8: loss 412.2542  vali ndcg@5 0.4957  45s
+epoch 9: loss 412.1434  vali ndcg@5 0.4977  45s
+epoch 10: loss 412.0899  vali ndcg@5 0.4970  45s
+epoch 11: loss 411.9252  vali ndcg@5 0.5000  44s
+epoch 12: loss 411.7437  vali ndcg@5 0.5007  45s
+epoch 13: loss 411.6918  vali ndcg@5 0.4990  45s
+epoch 14: loss 411.5425  vali ndcg@5 0.5024  45s
+epoch 15: loss 411.3848  vali ndcg@5 0.5005  45s
+epoch 16: loss 411.3835  vali ndcg@5 0.5031  45s
+epoch 17: loss 411.1994  vali ndcg@5 0.5028  44s
+epoch 18: loss 411.0619  vali ndcg@5 0.5006  44s
+epoch 19: loss 410.9484  vali ndcg@5 0.5000  45s
+epoch 20: loss 410.8370  vali ndcg@5 0.5026  44s
+epoch 21: loss 410.6236  vali ndcg@5 0.5026  45s
+epoch 22: loss 410.5779  vali ndcg@5 0.5035  45s
+epoch 23: loss 410.6335  vali ndcg@5 0.5031  45s
+epoch 24: loss 410.2909  vali ndcg@5 0.5023  45s
+epoch 25: loss 410.1626  vali ndcg@5 0.5006  45s
+epoch 26: loss 410.1655  vali ndcg@5 0.5048  45s
+epoch 27: loss 409.8838  vali ndcg@5 0.5030  45s
+epoch 28: loss 409.7459  vali ndcg@5 0.5018  45s
+epoch 29: loss 409.7020  vali ndcg@5 0.5024  45s
+epoch 30: loss 409.5324  vali ndcg@5 0.4995  45s
+epoch 31: loss 409.4638  vali ndcg@5 0.5039  46s
+epoch 32: loss 409.2842  vali ndcg@5 0.5023  45s
+epoch 33: loss 409.1706  vali ndcg@5 0.5013  45s
+epoch 34: loss 409.0411  vali ndcg@5 0.4988  24s
+epoch 35: loss 408.7685  vali ndcg@5 0.4970  23s
+epoch 36: loss 408.6293  vali ndcg@5 0.4970  22s
+{
+  "dataset": "MSLR-WEB30K",
+  "fold": 1,
+  "log1p": true,
+  "device": "cuda",
+  "epochs_run": 36,
+  "stopped_by": "patience",
+  "time_budget_min_effective": 225.0,
+  "run_note": "Colab, 3 suites in parallel on one GPU: timings not comparable",
+  "n_train_queries": 18919,
+  "n_train_queries_full": 18919,
+  "best_vali_ndcg5": 0.5048,
+  "load_sec": 323.6,
+  "train_sec": 1547.4,
+  "epoch_sec": [
+    44.3,
+    43.7,
+    44.7,
+    44.8,
+    44.4,
+    44.5,
+    45.0,
+    45.3,
+    45.2,
+    44.9,
+    44.0,
+    45.1,
+    45.1,
+    44.9,
+    45.0,
+    45.0,
+    44.4,
+    44.3,
+    44.6,
+    44.3,
+    44.8,
+    44.8,
+    45.0,
+    45.0,
+    44.9,
+    44.9,
+    45.2,
+    44.7,
+    45.0,
+    45.0,
+    45.5,
+    44.8,
+    45.1,
+    24.0,
+    22.9,
+    22.4
+  ],
+  "predict_ms_per_query": 0.3193,
+  "gpu_name": "NVIDIA L4",
+  "peak_gpu_mem_gb": 4.76,
+  "ndcg@1_one": 0.5088,
+  "ndcg@1_zero": 0.4788,
+  "ndcg@1_skip": 0.4936,
+  "ndcg@5_one": 0.5061,
+  "ndcg@5_zero": 0.4761,
+  "ndcg@5_skip": 0.4908,
+  "ndcg@10_one": 0.5258,
+  "ndcg@10_zero": 0.4959,
+  "ndcg@10_skip": 0.5112
+}

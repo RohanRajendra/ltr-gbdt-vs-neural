@@ -25,7 +25,13 @@ if "--cuda" in sys.argv:
     assert torch.cuda.is_available(), "torch sees no GPU (Runtime > Change runtime type > T4 GPU)"
     cap = torch.cuda.get_device_capability(0)
     arch = f"sm_{cap[0]}{cap[1]}"
-    assert arch in torch.cuda.get_arch_list(), f"torch {torch.__version__} has no kernels for {arch}"
+    archs = torch.cuda.get_arch_list()
+    def runs_on_gpu(a):  # sm_XY code runs on same-major GPUs with minor >= Y; compute_XY (PTX) on any >= XY
+        kind, n = a.split("_")
+        mj, mn = divmod(int(n), 10)
+        return (mj, mn) <= cap if kind == "compute" else (mj == cap[0] and mn <= cap[1])
+    assert any(runs_on_gpu(a) for a in archs), f"torch {torch.__version__} has no kernels for {arch}: {archs}"
+    print(f"torch arch list {archs}")
     x = torch.randn(256, 256, device="cuda", dtype=torch.float16)
     assert torch.isfinite((x @ x).float()).all()
     print(f"GPU {torch.cuda.get_device_name(0)} ({arch}), CUDA {torch.version.cuda}: ok")

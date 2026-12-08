@@ -24,7 +24,7 @@ Times are EST. Code version = the `CODE_VERSION` line printed at the top of each
 | E2 | `dasalc_long_yahoo` (L4) | Dec 8, ~05:50 | Dec 8, 08:09 | yes (L4): all 6 stopped by patience; supersedes B's Yahoo runs |
 | E3 | `dasalc_long_istella_s` (L4) | Dec 8, ~05:50 | Dec 8, 09:19 | yes (L4): all 6 stopped by patience; supersedes B's Istella-S runs |
 | E4 | `dasalc_long_istella` (L4) | Dec 8, ~05:46 | Dec 8, 08:29 | yes (L4): all 6 stopped by patience; supersedes D |
-| F | `dasalc_fulllist_web30k_s{0,1,2}` (whole training lists, 3 seeds in parallel) | | | |
+| F | `dasalc_fulllist_web30k_s{0,1,2}` (whole training lists) | Dec 8, ~11:15 | Dec 8, 12:43 | yes (L4): seeds 0, 1 in parallel (finished 11:55); seed 2 ran out of GPU memory beside them and was rerun alone (12:43) |
 | C | `dasalc_trainfrac_web30k` | Dec 8, ~01:45 | Dec 8, ~02:00 | yes (T4); used A's noise-0 config |
 
 ## Laptop (M4)
