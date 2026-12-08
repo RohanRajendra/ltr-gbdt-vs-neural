@@ -1,0 +1,58 @@
+MQ2007 f1 on mps: 1017 train q, load 0s, log1p on, noise 1.5, attention on
+epoch 1: loss 56.4995  vali ndcg@5 0.4814  2s
+epoch 2: loss 54.3290  vali ndcg@5 0.5007  1s
+epoch 3: loss 54.1550  vali ndcg@5 0.5224  1s
+epoch 4: loss 53.7376  vali ndcg@5 0.5314  1s
+epoch 5: loss 53.7726  vali ndcg@5 0.5448  1s
+epoch 6: loss 53.8014  vali ndcg@5 0.5460  1s
+epoch 7: loss 53.8142  vali ndcg@5 0.5439  1s
+epoch 8: loss 53.6707  vali ndcg@5 0.5346  1s
+epoch 9: loss 53.6450  vali ndcg@5 0.5339  1s
+epoch 10: loss 53.8274  vali ndcg@5 0.5390  1s
+epoch 11: loss 53.7324  vali ndcg@5 0.5280  1s
+epoch 12: loss 53.7311  vali ndcg@5 0.5391  1s
+epoch 13: loss 53.6818  vali ndcg@5 0.5450  1s
+epoch 14: loss 53.7982  vali ndcg@5 0.5353  1s
+epoch 15: loss 53.6039  vali ndcg@5 0.5408  3s
+epoch 16: loss 53.5956  vali ndcg@5 0.5396  2s
+{
+  "dataset": "MQ2007",
+  "fold": 1,
+  "log1p": true,
+  "device": "mps",
+  "epochs_run": 16,
+  "stopped_by": "patience",
+  "n_train_queries": 1017,
+  "n_train_queries_full": 1017,
+  "best_vali_ndcg5": 0.546,
+  "load_sec": 0.0,
+  "train_sec": 19.9,
+  "epoch_sec": [
+    1.7,
+    1.1,
+    1.1,
+    1.1,
+    1.0,
+    1.0,
+    1.0,
+    1.1,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.3,
+    2.6,
+    1.8
+  ],
+  "predict_ms_per_query": 0.9848,
+  "ndcg@1_one": 0.5377,
+  "ndcg@1_zero": 0.4008,
+  "ndcg@1_skip": 0.4644,
+  "ndcg@5_one": 0.5507,
+  "ndcg@5_zero": 0.4138,
+  "ndcg@5_skip": 0.4795,
+  "ndcg@10_one": 0.5778,
+  "ndcg@10_zero": 0.4409,
+  "ndcg@10_skip": 0.5108
+}

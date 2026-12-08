@@ -107,9 +107,13 @@ SUITES: dict[str, list] = {
                                                    extra=NOISE0 if n else ()))
         for n in ("_noise0", "") for d in ("yahoo-set1", "istella-s") for s in (0, 1, 2)
     ],
-    # Kaggle GPU only (RAM). 3 x 170 min fits the 9 h budget inside the 12 h session.
-    "dasalc_istella": [(f"_p_h512_s{s}", "run_dasalc.py", dasalc("istella", 30, seed=s, budget_min=170))
-                       for s in (0, 1, 2)],
+    # Needs ~30 GB RAM: Kaggle GPU, or Colab with High-RAM. Noise 0 first (session A), then the
+    # paper's noise 1.5. (The Kaggle copy pushed Dec 7 has only the three paper runs.)
+    "dasalc_istella": [
+        (f"_p_h512{n}_s{s}", "run_dasalc.py", dasalc("istella", 30, seed=s, budget_min=90,
+                                                   extra=NOISE0 if n else ()))
+        for n in ("_noise0", "") for s in (0, 1, 2)
+    ],
     # Colab C.
     "dasalc_trainfrac_web30k": [(f"_p_best_frac{f}_s0", "run_dasalc.py", dasalc_winner_frac(f))
                                 for f in (0.1, 0.3)],

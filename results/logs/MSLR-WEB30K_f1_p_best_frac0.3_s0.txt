@@ -1,0 +1,86 @@
+MSLR-WEB30K f1 on cuda: 5676 train q, load 6s, log1p on, noise 0.0, attention on
+epoch 1: loss 390.2132  vali ndcg@5 0.4495  8s
+epoch 2: loss 385.7965  vali ndcg@5 0.4604  8s
+epoch 3: loss 384.2195  vali ndcg@5 0.4682  8s
+epoch 4: loss 383.0035  vali ndcg@5 0.4711  8s
+epoch 5: loss 383.5603  vali ndcg@5 0.4711  9s
+epoch 6: loss 384.3413  vali ndcg@5 0.4769  8s
+epoch 7: loss 383.1066  vali ndcg@5 0.4770  8s
+epoch 8: loss 384.1822  vali ndcg@5 0.4768  8s
+epoch 9: loss 383.7781  vali ndcg@5 0.4782  8s
+epoch 10: loss 381.8090  vali ndcg@5 0.4802  8s
+epoch 11: loss 383.2324  vali ndcg@5 0.4798  8s
+epoch 12: loss 383.8348  vali ndcg@5 0.4751  8s
+epoch 13: loss 383.3730  vali ndcg@5 0.4810  8s
+epoch 14: loss 381.7570  vali ndcg@5 0.4838  8s
+epoch 15: loss 382.8957  vali ndcg@5 0.4836  8s
+epoch 16: loss 381.4996  vali ndcg@5 0.4791  8s
+epoch 17: loss 381.9115  vali ndcg@5 0.4817  8s
+epoch 18: loss 382.1503  vali ndcg@5 0.4792  8s
+epoch 19: loss 381.2286  vali ndcg@5 0.4842  8s
+epoch 20: loss 381.3501  vali ndcg@5 0.4797  8s
+epoch 21: loss 381.1836  vali ndcg@5 0.4795  8s
+epoch 22: loss 380.3393  vali ndcg@5 0.4826  8s
+epoch 23: loss 380.8545  vali ndcg@5 0.4753  8s
+epoch 24: loss 380.3185  vali ndcg@5 0.4808  8s
+epoch 25: loss 381.0554  vali ndcg@5 0.4787  8s
+epoch 26: loss 381.5666  vali ndcg@5 0.4785  8s
+epoch 27: loss 380.3577  vali ndcg@5 0.4800  8s
+epoch 28: loss 379.7608  vali ndcg@5 0.4797  8s
+epoch 29: loss 379.1127  vali ndcg@5 0.4757  8s
+{
+  "dataset": "MSLR-WEB30K",
+  "fold": 1,
+  "log1p": true,
+  "device": "cuda",
+  "epochs_run": 29,
+  "stopped_by": "patience",
+  "n_train_queries": 5676,
+  "n_train_queries_full": 18919,
+  "best_vali_ndcg5": 0.4842,
+  "load_sec": 6.3,
+  "train_sec": 235.6,
+  "epoch_sec": [
+    8.5,
+    7.8,
+    8.2,
+    8.0,
+    8.6,
+    8.2,
+    8.3,
+    8.1,
+    7.9,
+    8.2,
+    7.9,
+    8.3,
+    7.9,
+    8.1,
+    8.0,
+    8.0,
+    8.5,
+    8.0,
+    8.4,
+    8.0,
+    8.1,
+    8.0,
+    8.0,
+    8.2,
+    7.9,
+    8.4,
+    7.9,
+    8.2,
+    7.9
+  ],
+  "predict_ms_per_query": 0.4806,
+  "gpu_name": "Tesla T4",
+  "peak_gpu_mem_gb": 0.94,
+  "ndcg@1_one": 0.497,
+  "ndcg@1_zero": 0.467,
+  "ndcg@1_skip": 0.4814,
+  "ndcg@5_one": 0.4851,
+  "ndcg@5_zero": 0.4551,
+  "ndcg@5_skip": 0.4692,
+  "ndcg@10_one": 0.5066,
+  "ndcg@10_zero": 0.4766,
+  "ndcg@10_skip": 0.4913
+}

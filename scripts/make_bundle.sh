@@ -40,7 +40,7 @@ wait
 
 mkdir -p dist
 # Only our own files: dist/ also holds other jobs' outputs (e.g. Istella22).
-rm -f dist/code.zip dist/data_web30k.zip dist/data_yahoo.zip dist/data_istella_s.zip
+rm -f dist/code.zip dist/data_web30k.zip dist/data_yahoo.zip dist/data_istella_s.zip dist/data_istella_full.zip
 zip -q dist/code.zip "${CODE[@]}"
 # Data zips: store only (the .gz files don't compress further); no code inside.
 data_zip() {  # data_zip <zip name> <kaggle dataset name>
@@ -49,5 +49,6 @@ data_zip() {  # data_zip <zip name> <kaggle dataset name>
 data_zip data_web30k ltr-web30k-f1          # Colab A, C
 data_zip data_yahoo ltr-yahoo-set1          # Colab B
 data_zip data_istella_s ltr-istella-s       # Colab B
+data_zip data_istella_full ltr-istella-full # Colab D (High-RAM)
 echo "code version: $VERSION"
 du -sh dist/code.zip dist/data_*.zip data/kaggle/*
