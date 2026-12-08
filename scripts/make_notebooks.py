@@ -186,8 +186,9 @@ for z in data_zips:
 for s in SUITES:
     z = os.path.join(DRIVE_DIR, f"outputs_{s}.zip")
     if os.path.exists(z):
-        subprocess.run(["unzip", "-nq", z, "-d", f"results/{s}"], check=True)
-        print("resumed from", z)
+        rc = subprocess.run(["unzip", "-nq", z, "-d", f"results/{s}"]).returncode
+        # rc 1 = warnings only; anything else: unreadable zip (e.g. Drive sync), so start that suite fresh
+        print("resumed from" if rc <= 1 else f"WARNING: could not read (unzip exit {rc}), not resuming:", z)
 print(sorted(glob.glob("results/*/*/*.json")))
 """
 

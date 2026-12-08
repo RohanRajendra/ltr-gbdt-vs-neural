@@ -19,8 +19,7 @@ Rows outside the selected queries (with --qids / --max-queries) stay NaN in ever
 Each unique doc is encoded once (984,272 docs for 1,501,704 rows), longest first, in chunks.
 Doc text = "<title>. <text>" (text already cut to 180 words), max --doc-len tokens.
 
-Colab:  pip install pylate einops
-        python istella22_colbert_features.py --data-dir /content/data --out /content/drive/MyDrive/istella22_colbert
+Colab: use scripts/istella22_colbert_colab.ipynb (pinned env in its own venv, GPU self-test, then the run).
 """
 
 import argparse
@@ -72,6 +71,7 @@ def main():
     ap.add_argument("--sim-threshold", type=float, default=0.5)
     ap.add_argument("--device", default=None)
     ap.add_argument("--no-fp16", action="store_true", help="keep fp32 on CUDA")
+    ap.add_argument("--fp16", action="store_true", help="use fp16 on any device (testing the CUDA path)")
     ap.add_argument("--qids", default=None, help="comma-separated query ids (testing)")
     ap.add_argument("--max-queries", type=int, default=None, help="seeded sample of N queries, as in extract_text")
     ap.add_argument("--seed", type=int, default=0)
@@ -80,7 +80,7 @@ def main():
     t_start = time.time()
 
     dev = args.device or ("cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu")
-    fp16 = dev == "cuda" and not args.no_fp16
+    fp16 = (dev == "cuda" and not args.no_fp16) or args.fp16
     gpu = torch.cuda.get_device_name(0) if dev == "cuda" else dev
     print(f"device {dev} ({gpu}), fp16={fp16}", flush=True)
 
