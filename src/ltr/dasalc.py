@@ -13,7 +13,8 @@ DASALC = Data Augmentation + Self-Attention + Latent Cross. For each query's lis
      W_out. A residual connection is added when the input and output sizes match (layers
      2 onwards), "similarly to Vaswani et al." as the paper says.
   5. Latent cross: (1 + W a_i) * h_out(x_i)  (eq. 11; W projects a_i to the hidden size).
-  6. Score: s_i = FC(ReLU(latent cross_i))  (eq. 13, Fig. 1).
+  6. Score: s_i = FC(ReLU(latent cross_i))  (eq. 13, Fig. 1). The paper's dropout (0.4) sits
+     only here, before the output layer: `out_dropout`, separate from the per-block `dropout`.
   7. Loss: softmax cross-entropy on raw labels, -sum_i y_i log softmax(s)_i (Sec. 4.3),
      averaged over queries that have at least one relevant document. This weights each query
      by its total label, like TF-Ranking's softmax loss.
@@ -33,10 +34,18 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 
-def log1p_transform(X: np.ndarray, use_log1p: bool = True) -> np.ndarray:
-    """eq. 6. Missing values (NaN, e.g. Istella's DBL_MAX sentinel) become 0 first."""
-    X = np.nan_to_num(X, nan=0.0, posinf=0.0, neginf=0.0)
-    return np.sign(X) * np.log1p(np.abs(X)) if use_log1p else X
+def log1p_transform(X: np.ndarray, use_log1p: bool = True, inplace: bool = False) -> np.ndarray:
+    """eq. 6. Missing values (NaN, e.g. Istella's DBL_MAX sentinel) become 0 first.
+    inplace=True overwrites X in row chunks (full Istella: no extra multi-GB copies)."""
+    if not inplace:
+        X = np.nan_to_num(X, nan=0.0, posinf=0.0, neginf=0.0)
+        return np.sign(X) * np.log1p(np.abs(X)) if use_log1p else X
+    for i in range(0, len(X), 1_000_000):
+        c = X[i:i + 1_000_000]
+        np.nan_to_num(c, copy=False, nan=0.0, posinf=0.0, neginf=0.0)
+        if use_log1p:
+            c[:] = np.sign(c) * np.log1p(np.abs(c))
+    return X
 
 
 class MultiHeadSelfAttention(nn.Module):
@@ -60,7 +69,7 @@ class MultiHeadSelfAttention(nn.Module):
 class DASALC(nn.Module):
     def __init__(self, n_features: int, hidden: int = 512, layers: int = 3, noise_std: float = 1.5,
                  use_attn: bool = True, attn_layers: int = 3, heads: int = 4, head_size: int = 64,
-                 dropout: float = 0.0):
+                 dropout: float = 0.0, out_dropout: float = 0.0):
         super().__init__()
         self.noise_std = noise_std
         self.use_attn = use_attn  # False = plain DNN baseline (no listwise context / latent cross)
@@ -79,6 +88,7 @@ class DASALC(nn.Module):
                                       for i in range(attn_layers))
             self.attn_norm = nn.ModuleList(nn.LayerNorm(head_size) for _ in range(attn_layers))
             self.attn_proj = nn.Linear(head_size, hidden)  # "a_i goes through a linear projection"
+        self.out_drop = nn.Dropout(out_dropout)  # identity when 0
         self.out = nn.Linear(hidden, 1)
 
     def forward(self, x: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
@@ -96,7 +106,7 @@ class DASALC(nn.Module):
                 o = mhsa(a, mask)
                 a = norm(o + a) if o.shape[-1] == a.shape[-1] else norm(o)
             h = h * (1 + self.attn_proj(a))  # latent cross, eq. 11
-        s = self.out(F.relu(h)).squeeze(-1)  # eq. 13
+        s = self.out(self.out_drop(F.relu(h))).squeeze(-1)  # eq. 13
         return s.masked_fill(~mask, float("-inf"))
 
 

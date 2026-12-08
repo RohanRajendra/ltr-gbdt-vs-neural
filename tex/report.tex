@@ -1,0 +1,146 @@
+\documentclass[11pt]{article}
+
+\newcommand{\yourname}{Rohan Rajendra}
+\newcommand{\instructor}{Virgil Pavlu}
+
+%format and packages (same as checkpoint.tex)
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage[top=0.6in,bottom=0.7in,left=0.9in,right=0.9in]{geometry}
+\usepackage{microtype}
+\usepackage{kpfonts}
+\usepackage{graphicx}
+\usepackage{palatino}
+\usepackage{verbatim}
+	\DeclareMathAlphabet{\mathtt}{OT1}{cmtt}{m}{n}
+	\SetMathAlphabet{\mathtt}{bold}{OT1}{cmtt}{bx}{n}
+	\DeclareMathAlphabet{\mathsf}{OT1}{cmss}{m}{n}
+	\SetMathAlphabet{\mathsf}{bold}{OT1}{cmss}{bx}{n}
+	\renewcommand*\ttdefault{cmtt}
+	\renewcommand*\sfdefault{cmss}
+	\renewcommand{\baselinestretch}{1.0}
+\usepackage[usenames,dvipsnames]{xcolor}
+\definecolor{DarkGreen}{rgb}{0.15,0.5,0.15}
+\definecolor{DarkRed}{rgb}{0.6,0.2,0.2}
+\definecolor{DarkBlue}{rgb}{0.2,0.2,0.6}
+\definecolor{DarkPurple}{rgb}{0.4,0.2,0.4}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[pdftex]{hyperref}
+\hypersetup{
+	linktocpage=true,
+	colorlinks=true,
+	linkcolor=DarkBlue,
+	citecolor=DarkBlue,
+	urlcolor=DarkBlue,
+}
+
+\setlist[itemize]{nosep, leftmargin=1.3em, topsep=2pt}
+\setlist[enumerate]{nosep, leftmargin=1.5em, topsep=2pt}
+
+\newcommand{\head}[1]{\smallskip\noindent{\color{DarkBlue}\textbf{#1}}}
+
+% Section headings styled like the checkpoint's \head: blue, bold, compact.
+\usepackage{titlesec}
+\usepackage{tabularx}
+\usepackage[font=footnotesize,labelfont=bf,skip=2pt]{caption}
+\titleformat{\section}{\color{DarkBlue}\normalsize\bfseries}{\thesection.}{0.4em}{}
+\titleformat{\subsection}{\color{DarkBlue}\small\bfseries}{\thesubsection}{0.4em}{}
+\titlespacing*{\section}{0pt}{6pt}{2pt}
+\titlespacing*{\subsection}{0pt}{4pt}{1pt}
+
+\begin{document}
+
+{\large
+\begin{center}{CS6140: Machine Learning} --- Final Report\end{center}}
+\vspace{-6pt}
+\noindent Track 1: replicate and critique a recent paper \hfill Name: \yourname\ \ (Instructor: \instructor)
+
+\vspace{2pt}
+
+\noindent\textbf{Gradient-Boosted vs.\ Neural Rankers, and Embeddings as Tree Features}
+
+\small
+
+% ===============================================================
+% MAIN BODY: 3--4 pages. Context + Setup together ~2/3 page;
+% Results, Analysis and Conclusion get the rest.
+% ===============================================================
+
+% ---------------------------------------------------------------
+\section{Context and motivation}
+% DRAFT for Rohan to rewrite.
+Learning to rank (LTR) orders the candidate documents for a search query so the most relevant come first. Each query--document pair is described by a vector of hand-built features (term matches, link counts, page quality), and on this kind of tabular data gradient-boosted trees have led the public benchmarks for over a decade, with LambdaMART as the standard \citep{burges2010ranknet}. \citet{qin2021neural} argue that neural rankers lost because they were set up poorly, not because they are weaker, and propose DASALC, which they report matches LambdaMART. I test that claim: I rebuild both models, train them on the paper's datasets, compare with the paper's numbers, and study where and why each model wins and what each costs.
+% If the stretch goal is met, add: As an extension, I add ColBERTv2 relevance scores as LambdaMART features on Istella22.
+
+\head{Background.}
+\textbf{NDCG@$k$} scores the top $k$ results of a ranking between 0 and 1; a relevant document counts more the higher it is placed (definition in Appendix~\ref{app:math}).
+\textbf{LambdaMART} \citep{burges2010ranknet,ke2017lightgbm} fits boosted regression trees to \emph{lambdas}: pairwise gradients, each scaled by how much swapping the two documents would change NDCG, so training focuses on mistakes near the top.
+\textbf{DASALC} is a feed-forward network trained with a listwise softmax loss. Qin et al.\ trace the neural gap to three weaknesses (poor feature scaling, weak feature interactions, too little capacity) and answer them with four ideas (Table~\ref{tab:dasalc}).
+
+\begin{table}[h]
+\centering\footnotesize
+\caption{DASALC's four ideas \citep{qin2021neural}.}\label{tab:dasalc}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Idea} & \textbf{What it does} & \textbf{Why it should help} \\
+\midrule
+log1p & $x \leftarrow \mathrm{sign}(x)\ln(1+|x|)$, per feature & LTR features are heavy-tailed (counts, lengths); trees ignore scale, networks do not. \\
+Gaussian noise & adds $\mathcal{N}(0,\sigma^2)$ to every input, fresh each batch & data augmentation, so a large network can train without overfitting; helps only when the network is large. \\
+Self-attention & each document attends to every other document in its list & listwise context: a document's score can depend on what else was retrieved. \\
+Latent cross & $h_i \leftarrow (1+a_i)\odot h(x_i)$, with $a_i$ the attention output & multiplies the list context into each document's representation, giving the higher-order feature interactions a plain network builds poorly. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\head{Related work.}
+\citet{lyzhin2023tricks} compare tree-based ranking methods in one setup and obtain an improved YetiRank that beats LambdaMART, so the tree baseline is not fixed either. On tabular data in general, \citet{shwartzziv2022tabular} find that recent deep models lose to XGBoost, even on the datasets of the papers that proposed them, and need more tuning; \citet{mcelfresh2023neural} find across 176 datasets that the gap is often negligible, and that trees win on skewed, heavy-tailed features, the very problem log1p targets. \citet{jeunen2023sharechat} show that in production the choice also turns on cost: a neural ranker won with large data and embeddings, but trees came close for less. \citet{dato2022istella22} release Istella22, which has raw text next to the features, and find that neural ranker scores are strong LambdaMART features, the basis of my extension.
+
+% ---------------------------------------------------------------
+% Datasets, splits, tuning protocol (validation only), compute.
+\section{Setup}
+
+% ---------------------------------------------------------------
+% Compact table: our final numbers vs the paper (ground truth).
+% New findings and the main idea. Stretch goal folded in if met.
+\section{Results}
+
+% ---------------------------------------------------------------
+% Where each model wins, cost (latency), why the numbers differ
+% from the paper. Stretch goal folded in if met.
+\section{Analysis}
+
+% ---------------------------------------------------------------
+% Review of the paper: what worked, what didn't, improvements,
+% comparison with similar papers. Table format.
+\section{Conclusion}
+
+% ---------------------------------------------------------------
+\bibliographystyle{plainnat}
+% TODO: remove \nocite{*} once the text cites its references.
+\nocite{*}
+{\footnotesize\setlength{\bibsep}{1pt}\bibliography{refs}}
+
+% ===============================================================
+% APPENDIX: details, math, extras.
+% ===============================================================
+\clearpage
+\appendix
+
+% Lambda gradients, DASALC architecture details.
+\section{Derivations and model details}\label{app:math}
+
+% Checkpoint-style comparison with the paper.
+\section{Initial comparison with the paper}
+
+% Hand check of lambdas, our NDCG vs LightGBM's, the bug found and fixed.
+\section{Correctness checks}
+
+% Implementation and design decisions.
+\section{Implementation details}
+
+% Only if the stretch goal was not met.
+\section{Stretch goal: ColBERTv2 scores as tree features}
+
+\end{document}
