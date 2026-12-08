@@ -1,0 +1,88 @@
+MQ2008 f1 on mps: 471 train q, load 0s, log1p on, noise 0.0, attention on
+epoch 1: loss 26.9912  vali ndcg@5 0.5599  2s
+epoch 2: loss 22.1452  vali ndcg@5 0.5730  1s
+epoch 3: loss 21.1392  vali ndcg@5 0.7094  1s
+epoch 4: loss 20.8091  vali ndcg@5 0.7243  2s
+epoch 5: loss 20.7458  vali ndcg@5 0.7325  1s
+epoch 6: loss 20.1096  vali ndcg@5 0.7276  1s
+epoch 7: loss 20.0271  vali ndcg@5 0.7369  1s
+epoch 8: loss 20.1453  vali ndcg@5 0.7255  1s
+epoch 9: loss 19.5857  vali ndcg@5 0.7283  1s
+epoch 10: loss 19.6459  vali ndcg@5 0.7257  1s
+epoch 11: loss 18.9592  vali ndcg@5 0.7254  1s
+epoch 12: loss 19.7082  vali ndcg@5 0.7266  1s
+epoch 13: loss 18.8189  vali ndcg@5 0.7421  1s
+epoch 14: loss 18.5792  vali ndcg@5 0.7260  2s
+epoch 15: loss 19.6963  vali ndcg@5 0.7183  1s
+epoch 16: loss 18.0660  vali ndcg@5 0.7242  2s
+epoch 17: loss 18.5625  vali ndcg@5 0.7175  1s
+epoch 18: loss 18.7409  vali ndcg@5 0.7256  1s
+epoch 19: loss 18.8544  vali ndcg@5 0.7237  1s
+epoch 20: loss 17.6285  vali ndcg@5 0.7306  1s
+epoch 21: loss 18.2421  vali ndcg@5 0.7458  1s
+epoch 22: loss 18.3274  vali ndcg@5 0.7239  1s
+epoch 23: loss 18.5673  vali ndcg@5 0.7259  1s
+epoch 24: loss 17.8083  vali ndcg@5 0.7179  1s
+epoch 25: loss 17.3512  vali ndcg@5 0.7334  1s
+epoch 26: loss 17.3704  vali ndcg@5 0.7055  1s
+epoch 27: loss 17.4094  vali ndcg@5 0.7351  1s
+epoch 28: loss 17.0377  vali ndcg@5 0.7092  1s
+epoch 29: loss 18.2308  vali ndcg@5 0.7110  2s
+epoch 30: loss 18.0094  vali ndcg@5 0.7316  1s
+epoch 31: loss 16.9740  vali ndcg@5 0.7008  2s
+{
+  "dataset": "MQ2008",
+  "fold": 1,
+  "log1p": true,
+  "device": "mps",
+  "epochs_run": 31,
+  "stopped_by": "patience",
+  "n_train_queries": 471,
+  "n_train_queries_full": 471,
+  "best_vali_ndcg5": 0.7458,
+  "load_sec": 0.0,
+  "train_sec": 43.5,
+  "epoch_sec": [
+    1.8,
+    1.4,
+    1.4,
+    1.5,
+    1.4,
+    1.4,
+    1.3,
+    1.4,
+    1.2,
+    1.4,
+    1.4,
+    1.3,
+    1.4,
+    1.5,
+    1.4,
+    1.5,
+    1.4,
+    1.3,
+    1.3,
+    1.3,
+    1.3,
+    1.4,
+    1.3,
+    1.4,
+    1.2,
+    1.4,
+    1.4,
+    1.4,
+    1.6,
+    1.4,
+    1.5
+  ],
+  "predict_ms_per_query": 1.251,
+  "ndcg@1_one": 0.6453,
+  "ndcg@1_zero": 0.3184,
+  "ndcg@1_skip": 0.473,
+  "ndcg@5_one": 0.7301,
+  "ndcg@5_zero": 0.4032,
+  "ndcg@5_skip": 0.5991,
+  "ndcg@10_one": 0.7803,
+  "ndcg@10_zero": 0.4533,
+  "ndcg@10_skip": 0.6735
+}

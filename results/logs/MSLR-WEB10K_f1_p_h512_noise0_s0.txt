@@ -1,0 +1,76 @@
+MSLR-WEB10K f1 on mps: 6000 train q, load 2s, log1p on, noise 0.0, attention on
+epoch 1: loss 381.3245  vali ndcg@5 0.4551  26s
+epoch 2: loss 376.5576  vali ndcg@5 0.4647  28s
+epoch 3: loss 376.7170  vali ndcg@5 0.4725  27s
+epoch 4: loss 376.0115  vali ndcg@5 0.4711  29s
+epoch 5: loss 375.9766  vali ndcg@5 0.4802  24s
+epoch 6: loss 375.8498  vali ndcg@5 0.4794  24s
+epoch 7: loss 375.5124  vali ndcg@5 0.4814  21s
+epoch 8: loss 375.0785  vali ndcg@5 0.4809  22s
+epoch 9: loss 374.9670  vali ndcg@5 0.4822  21s
+epoch 10: loss 374.8389  vali ndcg@5 0.4837  20s
+epoch 11: loss 375.0928  vali ndcg@5 0.4824  20s
+epoch 12: loss 374.7805  vali ndcg@5 0.4817  20s
+epoch 13: loss 374.4108  vali ndcg@5 0.4868  21s
+epoch 14: loss 374.4309  vali ndcg@5 0.4831  25s
+epoch 15: loss 374.0704  vali ndcg@5 0.4870  24s
+epoch 16: loss 374.1618  vali ndcg@5 0.4805  23s
+epoch 17: loss 374.0142  vali ndcg@5 0.4820  22s
+epoch 18: loss 373.7277  vali ndcg@5 0.4808  21s
+epoch 19: loss 373.7443  vali ndcg@5 0.4794  20s
+epoch 20: loss 373.0898  vali ndcg@5 0.4758  20s
+epoch 21: loss 373.1992  vali ndcg@5 0.4794  20s
+epoch 22: loss 372.9005  vali ndcg@5 0.4803  22s
+epoch 23: loss 373.0321  vali ndcg@5 0.4748  22s
+epoch 24: loss 372.8092  vali ndcg@5 0.4780  20s
+epoch 25: loss 372.4036  vali ndcg@5 0.4732  23s
+{
+  "dataset": "MSLR-WEB10K",
+  "fold": 1,
+  "log1p": true,
+  "device": "mps",
+  "epochs_run": 25,
+  "stopped_by": "patience",
+  "n_train_queries": 6000,
+  "n_train_queries_full": 6000,
+  "best_vali_ndcg5": 0.487,
+  "load_sec": 1.5,
+  "train_sec": 566.2,
+  "epoch_sec": [
+    26.0,
+    28.2,
+    26.9,
+    29.2,
+    24.2,
+    23.6,
+    20.9,
+    22.2,
+    21.2,
+    20.3,
+    20.2,
+    19.8,
+    21.4,
+    25.1,
+    23.7,
+    22.7,
+    22.5,
+    21.0,
+    20.0,
+    20.4,
+    20.0,
+    21.8,
+    21.6,
+    20.4,
+    22.8
+  ],
+  "predict_ms_per_query": 2.79,
+  "ndcg@1_one": 0.4804,
+  "ndcg@1_zero": 0.4444,
+  "ndcg@1_skip": 0.461,
+  "ndcg@5_one": 0.4831,
+  "ndcg@5_zero": 0.4471,
+  "ndcg@5_skip": 0.4638,
+  "ndcg@10_one": 0.5018,
+  "ndcg@10_zero": 0.4658,
+  "ndcg@10_skip": 0.4832
+}
