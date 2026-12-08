@@ -1,0 +1,120 @@
+\documentclass[11pt]{article}
+
+\newcommand{\yourname}{Rohan Rajendra}
+\newcommand{\instructor}{Virgil Pavlu}
+
+%format and packages (same as checkpoint.tex)
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage[top=0.6in,bottom=0.7in,left=0.9in,right=0.9in]{geometry}
+\usepackage{microtype}
+\usepackage{kpfonts}
+\usepackage{graphicx}
+\usepackage{palatino}
+\usepackage{verbatim}
+	\DeclareMathAlphabet{\mathtt}{OT1}{cmtt}{m}{n}
+	\SetMathAlphabet{\mathtt}{bold}{OT1}{cmtt}{bx}{n}
+	\DeclareMathAlphabet{\mathsf}{OT1}{cmss}{m}{n}
+	\SetMathAlphabet{\mathsf}{bold}{OT1}{cmss}{bx}{n}
+	\renewcommand*\ttdefault{cmtt}
+	\renewcommand*\sfdefault{cmss}
+	\renewcommand{\baselinestretch}{1.0}
+\usepackage[usenames,dvipsnames]{xcolor}
+\definecolor{DarkGreen}{rgb}{0.15,0.5,0.15}
+\definecolor{DarkRed}{rgb}{0.6,0.2,0.2}
+\definecolor{DarkBlue}{rgb}{0.2,0.2,0.6}
+\definecolor{DarkPurple}{rgb}{0.4,0.2,0.4}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[pdftex]{hyperref}
+\hypersetup{
+	linktocpage=true,
+	colorlinks=true,
+	linkcolor=DarkBlue,
+	citecolor=DarkBlue,
+	urlcolor=DarkBlue,
+}
+
+\setlist[itemize]{nosep, leftmargin=1.3em, topsep=2pt}
+\setlist[enumerate]{nosep, leftmargin=1.5em, topsep=2pt}
+
+\newcommand{\head}[1]{\smallskip\noindent{\color{DarkBlue}\textbf{#1}}}
+
+% Section headings styled like the checkpoint's \head: blue, bold, compact.
+\usepackage{titlesec}
+\titleformat{\section}{\color{DarkBlue}\normalsize\bfseries}{\thesection.}{0.4em}{}
+\titleformat{\subsection}{\color{DarkBlue}\small\bfseries}{\thesubsection}{0.4em}{}
+\titlespacing*{\section}{0pt}{6pt}{2pt}
+\titlespacing*{\subsection}{0pt}{4pt}{1pt}
+
+\begin{document}
+
+{\large
+\begin{center}{CS6140: Machine Learning} --- Final Report\end{center}}
+\vspace{-6pt}
+\noindent Track 1: replicate and critique a recent paper \hfill Name: \yourname\ \ (Instructor: \instructor)
+
+\vspace{2pt}
+
+\noindent\textbf{Gradient-Boosted vs.\ Neural Rankers, and Embeddings as Tree Features}
+
+\small
+
+% ===============================================================
+% MAIN BODY: 3--4 pages. Context + Setup together ~2/3 page;
+% Results, Analysis and Conclusion get the rest.
+% ===============================================================
+
+% ---------------------------------------------------------------
+% Introduction, background (LTR, NDCG, LambdaMART, DASALC's four
+% ideas) and 3--5 related works, all brief. Details -> appendix.
+\section{Context and motivation}
+
+% ---------------------------------------------------------------
+% Datasets, splits, tuning protocol (validation only), compute.
+\section{Setup}
+
+% ---------------------------------------------------------------
+% Compact table: our final numbers vs the paper (ground truth).
+% New findings and the main idea. Stretch goal folded in if met.
+\section{Results}
+
+% ---------------------------------------------------------------
+% Where each model wins, cost (latency), why the numbers differ
+% from the paper. Stretch goal folded in if met.
+\section{Analysis}
+
+% ---------------------------------------------------------------
+% Review of the paper: what worked, what didn't, improvements,
+% comparison with similar papers. Table format.
+\section{Conclusion}
+
+% ---------------------------------------------------------------
+\bibliographystyle{plainnat}
+% TODO: remove \nocite{*} once the text cites its references.
+\nocite{*}
+{\footnotesize\setlength{\bibsep}{1pt}\bibliography{refs}}
+
+% ===============================================================
+% APPENDIX: details, math, extras.
+% ===============================================================
+\clearpage
+\appendix
+
+% Lambda gradients, DASALC architecture details.
+\section{Derivations and model details}
+
+% Checkpoint-style comparison with the paper.
+\section{Initial comparison with the paper}
+
+% Hand check of lambdas, our NDCG vs LightGBM's, the bug found and fixed.
+\section{Correctness checks}
+
+% Implementation and design decisions.
+\section{Implementation details}
+
+% Only if the stretch goal was not met.
+\section{Stretch goal: ColBERTv2 scores as tree features}
+
+\end{document}
