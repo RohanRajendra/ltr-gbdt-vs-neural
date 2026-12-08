@@ -9,7 +9,7 @@ Environment: /kaggle/working -> Kaggle, /content -> Colab, else the laptop. On K
 every data folder holds a marker file `ltr_layout.txt` naming where its files belong under the
 data root (e.g. "MSLR-WEB30K/Fold1"); the files are symlinked there and LTR_DATA_ROOT,
 LTR_RESULTS_DIR and LTR_CACHE_DIR are set for the child scripts.
-A config whose results JSON exists is skipped, so re-running resumes. On Colab, outputs.zip
+A config whose results JSON exists is skipped, so re-running resumes. On Colab, outputs.zip (or $LTR_OUTPUTS_ZIP)
 (results, scores, models, logs; never the cache) is rewritten after every config.
 """
 from __future__ import annotations
@@ -139,6 +139,8 @@ def main() -> int:
     print(f"suite {a.suite}: {len(configs)} configs, env {ENV}, results {results}, "
           f"data {DATA.get(a.suite)}", flush=True)
 
+    # Colab: LTR_OUTPUTS_ZIP can point into Google Drive, so outputs survive a disconnect.
+    zpath = Path(os.environ.get("LTR_OUTPUTS_ZIP", WORK / "outputs.zip"))
     failed = []
     for tag, script, args in configs:
         if callable(args):
@@ -175,7 +177,7 @@ def main() -> int:
         if rc != 0:
             failed.append(tag)
         if ENV in ("colab", "sim"):
-            write_zip(results, WORK / "outputs.zip")
+            write_zip(results, zpath)
     if a.list:
         return 0
 
@@ -183,7 +185,7 @@ def main() -> int:
         if step == "keep_best_model":
             keep_best_model(results, [c for c in SUITES[a.suite] if not callable(c[2])])
     if ENV in ("colab", "sim"):
-        write_zip(results, WORK / "outputs.zip")
+        write_zip(results, zpath)
     if ENV in ("kaggle", "sim"):  # keep the Output tab to results only (the .npz cache can be ~10 GB)
         for d in ("cache", "code", "raw"):
             shutil.rmtree(WORK / d, ignore_errors=True)
