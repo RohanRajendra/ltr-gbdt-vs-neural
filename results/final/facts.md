@@ -123,7 +123,10 @@ Every number the report may use, with the file it comes from. Written by `script
 | WEB30K DASALC σ=0 trained on 10% of the queries (1892), test NDCG@5 | 44.99 | `results/dasalc/MSLR-WEB30K_f1_p_best_frac0.1_s0.json` |
 | WEB30K DASALC σ=0 trained on 30% of the queries (5676), test NDCG@5 | 46.92 | `results/dasalc/MSLR-WEB30K_f1_p_best_frac0.3_s0.json` |
 | WEB30K DASALC σ=0 trained on 100% of the queries (18919), test NDCG@5 | 48.91 | `results/dasalc/MSLR-WEB30K_f1_p_h512_noise0_s0.json` |
-| WEB30K λMART CPU latency, ms per query (1 thread) | 55.90 | `results/final/latency.md` |
-| WEB30K DASALC_p_h512_noise0 CPU latency, ms per query (1 thread) | 1.53 | `results/final/latency.md` |
-| WEB30K λMART latency / DASALC latency | 36.4x | `results/final/latency.md` |
-| WEB30K λMART cut to 300 trees: ms per query; test NDCG@5 | 11.00; 48.39 | `results/final/latency.md` |
+| WEB30K whole-list minus 200-cut DASALC σ=0 ensemble, NDCG@5, all queries; p | +0.31; p = 1.2e-02 | `results/final/list_size.md` |
+| WEB30K whole-list minus 200-cut DASALC σ=0 ensemble, NDCG@5, ≤200 docs; p | +0.17; p = 2.0e-01 | `results/final/list_size.md` |
+| WEB30K whole-list minus 200-cut DASALC σ=0 ensemble, NDCG@5, >200 docs; p | +1.54; p = 6.3e-05 | `results/final/list_size.md` |
+| WEB30K λMART CPU latency, ms per query (1 thread) | 56.84 | `results/final/latency.md` |
+| WEB30K DASALC_p_h512_noise0 CPU latency, ms per query (1 thread) | 1.76 | `results/final/latency.md` |
+| WEB30K λMART latency / DASALC latency | 32.2x | `results/final/latency.md` |
+| WEB30K λMART cut to 300 trees: ms per query; test NDCG@5 | 11.89; 48.39 | `results/final/latency.md` |
