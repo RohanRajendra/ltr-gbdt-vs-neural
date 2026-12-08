@@ -29,4 +29,4 @@ Times are EST. Code version = the `CODE_VERSION` line printed at the top of each
 | `lgbm_grid_yahoo` | Dec 8, 00:03 | Dec 8, 01:06 | winner l1000 lr0.01, 1000 trees |
 | `lgbm_grid_web10k` | Dec 8, 01:06 | Dec 8, 01:43 | winner l200 lr0.01, 1000 trees |
 | `lgbm_trainfrac_web30k` | Dec 8, 01:43 | Dec 8, 01:56 | needs the WEB30K grid winner |
-| `dasalc_small` | Dec 8, 01:56 | | MPS; noise 0 and paper config |
+| `dasalc_small` | Dec 8, 01:56 | Dec 8, 02:19 | MPS; noise 0 and paper config |

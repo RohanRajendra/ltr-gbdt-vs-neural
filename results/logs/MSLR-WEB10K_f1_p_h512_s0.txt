@@ -1,0 +1,94 @@
+MSLR-WEB10K f1 on mps: 6000 train q, load 1s, log1p on, noise 1.5, attention on
+epoch 1: loss 381.9325  vali ndcg@5 0.4225  20s
+epoch 2: loss 378.7420  vali ndcg@5 0.4327  20s
+epoch 3: loss 379.0528  vali ndcg@5 0.4397  19s
+epoch 4: loss 378.5214  vali ndcg@5 0.4402  16s
+epoch 5: loss 378.5670  vali ndcg@5 0.4414  16s
+epoch 6: loss 378.5789  vali ndcg@5 0.4431  18s
+epoch 7: loss 378.3849  vali ndcg@5 0.4432  16s
+epoch 8: loss 378.0886  vali ndcg@5 0.4452  15s
+epoch 9: loss 378.0419  vali ndcg@5 0.4429  15s
+epoch 10: loss 378.0868  vali ndcg@5 0.4457  16s
+epoch 11: loss 378.4698  vali ndcg@5 0.4462  16s
+epoch 12: loss 378.1954  vali ndcg@5 0.4517  16s
+epoch 13: loss 377.9239  vali ndcg@5 0.4402  16s
+epoch 14: loss 378.1288  vali ndcg@5 0.4451  19s
+epoch 15: loss 377.8696  vali ndcg@5 0.4520  18s
+epoch 16: loss 378.0225  vali ndcg@5 0.4478  16s
+epoch 17: loss 378.0612  vali ndcg@5 0.4468  17s
+epoch 18: loss 377.9359  vali ndcg@5 0.4497  17s
+epoch 19: loss 378.0751  vali ndcg@5 0.4537  16s
+epoch 20: loss 377.5919  vali ndcg@5 0.4473  15s
+epoch 21: loss 377.8725  vali ndcg@5 0.4476  15s
+epoch 22: loss 377.7312  vali ndcg@5 0.4529  16s
+epoch 23: loss 377.9030  vali ndcg@5 0.4500  16s
+epoch 24: loss 377.9179  vali ndcg@5 0.4547  16s
+epoch 25: loss 377.6378  vali ndcg@5 0.4505  16s
+epoch 26: loss 377.7443  vali ndcg@5 0.4512  20s
+epoch 27: loss 377.7643  vali ndcg@5 0.4519  20s
+epoch 28: loss 377.7814  vali ndcg@5 0.4544  19s
+epoch 29: loss 377.6295  vali ndcg@5 0.4458  23s
+epoch 30: loss 377.8860  vali ndcg@5 0.4546  20s
+epoch 31: loss 377.9188  vali ndcg@5 0.4520  19s
+epoch 32: loss 377.6041  vali ndcg@5 0.4524  20s
+epoch 33: loss 377.8036  vali ndcg@5 0.4524  19s
+epoch 34: loss 377.7380  vali ndcg@5 0.4541  21s
+{
+  "dataset": "MSLR-WEB10K",
+  "fold": 1,
+  "log1p": true,
+  "device": "mps",
+  "epochs_run": 34,
+  "stopped_by": "patience",
+  "n_train_queries": 6000,
+  "n_train_queries_full": 6000,
+  "best_vali_ndcg5": 0.4547,
+  "load_sec": 1.3,
+  "train_sec": 598.2,
+  "epoch_sec": [
+    20.0,
+    20.0,
+    18.7,
+    16.5,
+    16.0,
+    18.0,
+    15.8,
+    15.1,
+    15.3,
+    15.7,
+    16.1,
+    16.2,
+    15.5,
+    18.6,
+    17.6,
+    16.4,
+    17.3,
+    17.0,
+    16.3,
+    15.2,
+    15.1,
+    16.4,
+    15.8,
+    15.5,
+    15.9,
+    20.3,
+    20.1,
+    19.2,
+    22.7,
+    20.2,
+    19.2,
+    20.2,
+    19.4,
+    20.9
+  ],
+  "predict_ms_per_query": 2.954,
+  "ndcg@1_one": 0.4658,
+  "ndcg@1_zero": 0.4298,
+  "ndcg@1_skip": 0.4459,
+  "ndcg@5_one": 0.4563,
+  "ndcg@5_zero": 0.4203,
+  "ndcg@5_skip": 0.436,
+  "ndcg@10_one": 0.4728,
+  "ndcg@10_zero": 0.4368,
+  "ndcg@10_skip": 0.4531
+}
