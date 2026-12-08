@@ -150,6 +150,12 @@ SUITES: dict[str, list] = {
     "dasalc_long_yahoo": long_suite("yahoo-set1"),
     "dasalc_long_istella_s": long_suite("istella-s"),
     "dasalc_long_istella": long_suite("istella"),
+    # Added Dec 8 after the per-query analysis: DASALC trails λMART mostly on lists longer than the
+    # 200 docs it is trained on. Same as _long_h512_noise0 except --list-size 0 (whole lists in
+    # training). One suite per seed so a notebook can run the seeds in parallel.
+    **{f"dasalc_fulllist_web30k_s{s}": [(f"_long_h512_noise0_full_s{s}", "run_dasalc.py",
+                                         with_opt(dasalc_long("MSLR-WEB30K", s, True), "--list-size", 0))]
+       for s in (0, 1, 2)},
 }
 
 POST = {name: ["keep_best_model"] for name in SUITES if name.startswith("lgbm_grid") or
@@ -166,4 +172,5 @@ DATA = {
     "dasalc_small": ["MQ2007", "MQ2008", "MSLR-WEB10K"],
     "dasalc_long_web30k": ["MSLR-WEB30K"], "dasalc_long_yahoo": ["yahoo-set1"],
     "dasalc_long_istella_s": ["istella-s"], "dasalc_long_istella": ["istella"],
+    **{f"dasalc_fulllist_web30k_s{s}": ["MSLR-WEB30K"] for s in (0, 1, 2)},
 }

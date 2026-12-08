@@ -23,7 +23,8 @@ DATA = {"dasalc_web30k": ["data_web30k.zip"], "dasalc_trainfrac_web30k": ["data_
         "dasalc_yahoo_istellas": ["data_yahoo.zip", "data_istella_s.zip"],
         "dasalc_istella": ["data_istella_full.zip"],
         "dasalc_long_web30k": ["data_web30k.zip"], "dasalc_long_yahoo": ["data_yahoo.zip"],
-        "dasalc_long_istella_s": ["data_istella_s.zip"], "dasalc_long_istella": ["data_istella_full.zip"]}
+        "dasalc_long_istella_s": ["data_istella_s.zip"], "dasalc_long_istella": ["data_istella_full.zip"],
+        **{f"dasalc_fulllist_web30k_s{s}": ["data_web30k.zip"] for s in (0, 1, 2)}}
 
 SETUP = '''
 # Mount Drive, copy code and data to the Colab disk, unpack, and resume from earlier outputs.
@@ -106,10 +107,36 @@ DRIVE_DIR = "/content/drive/MyDrive/ltr"
         (out / f"colab_{name}.ipynb").write_text(json.dumps(nb, indent=1) + "\n")
         print("wrote", f"notebooks/colab_{name}.ipynb")
     write_parallel(out)
+    write_parallel(out, "colab_F_fulllist_web30k.ipynb", F_HEAD, F_SUITES, status="status_F", scale="3.0",
+                   lanes="3")
 
 
 # ---- One notebook that runs all four longer-training suites at once on one GPU ----
 PAR_SUITES = ["dasalc_long_istella", "dasalc_long_web30k", "dasalc_long_yahoo", "dasalc_long_istella_s"]
+
+F_SUITES = [f"dasalc_fulllist_web30k_s{s}" for s in (0, 1, 2)]
+
+F_HEAD = """
+# Colab session F: WEB30K DASALC trained on whole lists (3 seeds in parallel)
+Runtime: **A100 GPU** if available, else **L4 GPU**. Expected time: about 2-4 h.
+
+The test: DASALC trails λMART mostly on queries with more than 200 documents, and it is trained on
+lists randomly cut to 200 documents. These runs are identical to `_long_h512_noise0` (session E)
+except that training uses every document of every query (`--list-size 0`).
+The three seeds train side by side on one GPU (each needs at most ~7 GB); each run's time cap is
+tripled because they share the GPU.
+
+**Before starting:** replace `code.zip` in **My Drive/ltr** with the new `dist/code.zip` from the laptop.
+`data_web30k.zip` is already there.
+
+1. Open this notebook on its own (File → Upload notebook). Close the session-E notebook first
+   (Runtime → Manage sessions → Terminate).
+2. Runtime → Change runtime type → **A100 GPU** (or L4) → Save.
+3. Runtime → Run all. Allow Google Drive access. Keep the tab open.
+4. Saved to **My Drive/ltr** while it runs: `outputs_dasalc_fulllist_web30k_s<seed>.zip` when a seed
+   finishes, and `status_F.txt` + `status_F_lane_logs/` every 5 min.
+5. If the runtime drops: Runtime → Disconnect and delete runtime, then Run all again.
+"""
 
 PAR_HEAD = """
 # Colab session E (all): the four longer-training suites in ONE notebook, in parallel
@@ -130,21 +157,22 @@ The JSONs record this, and their timings are not used in the report.
 """
 
 PAR_SETTINGS = """
-SUITES = %r  # longest first
+SUITES = %(suites)r  # longest first
 DRIVE_DIR = "/content/drive/MyDrive/ltr"
-BUDGET_SCALE = 2.0  # parallel runs are slower: double each run's time cap
+STATUS = %(status)r  # status file and lane-log folder on Drive: <STATUS>.txt, <STATUS>_lane_logs/
+BUDGET_SCALE = %(scale)s  # parallel runs are slower: stretch each run's time cap
 import os
-LANES = 4 if os.cpu_count() >= 8 else 2  # suites running at the same time
+LANES = %(lanes)s  # suites running at the same time
 print("CPUs:", os.cpu_count(), "-> suites in parallel:", LANES)
 !nvidia-smi --query-gpu=name,memory.total --format=csv; free -g | head -2
-""" % (PAR_SUITES,)
+"""
 
 PAR_SETUP = """
 # Mount Drive, copy code and data to the Colab disk, unpack, and resume each suite into its own folder.
 import glob, os, shutil, subprocess, sys
 from google.colab import drive
 drive.mount("/content/drive")
-DATA = %r
+DATA = %(data)r
 os.chdir("/content")
 data_zips = sorted({z for s in SUITES for z in DATA[s]})
 for z in ["code.zip"] + data_zips:
@@ -161,7 +189,7 @@ for s in SUITES:
         subprocess.run(["unzip", "-nq", z, "-d", f"results/{s}"], check=True)
         print("resumed from", z)
 print(sorted(glob.glob("results/*/*/*.json")))
-""" % ({s: DATA[s] for s in PAR_SUITES},)
+"""
 
 PAR_RUN = """
 # Start the suites in parallel lanes and print a status table every 5 minutes (also saved to Drive).
@@ -175,7 +203,8 @@ lanes = [SUITES[i::LANES] for i in range(LANES)]
 state = {s: "waiting" for s in SUITES}
 load_lock = threading.Lock()
 min_free = [None]
-os.makedirs(os.path.join(DRIVE_DIR, "lane_logs"), exist_ok=True)
+LOG_DIR = os.path.join(DRIVE_DIR, "lane_logs" if STATUS == "status" else f"{STATUS}_lane_logs")
+os.makedirs(LOG_DIR, exist_ok=True)
 
 def read(path):
     return open(path, errors="ignore").read() if os.path.exists(path) else ""
@@ -222,9 +251,9 @@ def status():
         rows.append(f"{s:24s} {done}/{len(ALL[s])} configs done  {state[s]}")
         rows.append(f"    {last_line(f'/content/lane_{s}.log')}")
         if os.path.exists(f"/content/lane_{s}.log"):
-            shutil.copy(f"/content/lane_{s}.log", os.path.join(DRIVE_DIR, "lane_logs", f"{s}.log"))
+            shutil.copy(f"/content/lane_{s}.log", os.path.join(LOG_DIR, f"{s}.log"))
     text = "\\n".join(rows)
-    open(os.path.join(DRIVE_DIR, "status.txt"), "w").write(text + "\\n")
+    open(os.path.join(DRIVE_DIR, f"{STATUS}.txt"), "w").write(text + "\\n")
     clear_output(wait=True)
     print(text, flush=True)
 
@@ -255,14 +284,17 @@ for s in SUITES:
 """
 
 
-def write_parallel(out):
-    cells = [cell("markdown", PAR_HEAD), cell("code", PAR_SETTINGS), cell("code", PAR_SETUP),
+def write_parallel(out, name=None, head=PAR_HEAD, suites=PAR_SUITES, status="status", scale="2.0",
+                   lanes="4 if os.cpu_count() >= 8 else 2"):
+    v = dict(suites=suites, status=status, scale=scale, lanes=lanes, data={s: DATA[s] for s in suites})
+    cells = [cell("markdown", head), cell("code", PAR_SETTINGS % v), cell("code", PAR_SETUP % v),
              cell("code", PAR_RUN), cell("code", PAR_SUMMARY)]
     nb = {"cells": cells, "metadata": {"accelerator": "GPU", "colab": {"provenance": []},
           "kernelspec": {"display_name": "Python 3", "name": "python3"},
           "language_info": {"name": "python"}}, "nbformat": 4, "nbformat_minor": 0}
-    (out / "colab_E_all_long_parallel.ipynb").write_text(json.dumps(nb, indent=1) + "\n")
-    print("wrote notebooks/colab_E_all_long_parallel.ipynb")
+    name = name or "colab_E_all_long_parallel.ipynb"
+    (out / name).write_text(json.dumps(nb, indent=1) + "\n")
+    print(f"wrote notebooks/{name}")
 
 
 if __name__ == "__main__":

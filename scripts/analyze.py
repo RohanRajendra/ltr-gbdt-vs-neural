@@ -11,6 +11,7 @@ results/kaggle_lgbm_istella_l*), rebuilds per-query NDCG from the test labels, a
   crossover.{csv,md}   dataset traits next to the LightGBM - DASALC gap
   per_query.{csv,md}   where each model wins: win rates and gaps by query type, a 50/50 blend
   train_size.{csv,png} NDCG@5 vs training fraction on WEB30K
+  list_size.md         WEB30K DASALC trained on whole lists vs lists cut to 200 docs (session F)
   latency.md           CPU, single-thread scoring time on WEB30K
   facts.md             one line per number the report may use, with its source file
 Model selection uses validation only: the LightGBM grid winner by vali NDCG@5, and the DASALC
@@ -137,7 +138,7 @@ def dasalc_configs(ds: str) -> dict[str, list[Run]]:
     out = defaultdict(list)
     for p in sorted((RESULTS / "dasalc").glob(f"{ds}_f1_*.json")):
         tag = p.stem[len(f"{ds}_f1"):]
-        if not re.match(r"_(p|long)_h\d+", tag):
+        if not re.match(r"_(p|long)_h\d+", tag) or "_full" in tag:  # _full: list-size experiment only
             continue
         out[re.sub(r"_s\d+$", "", tag)].append(Run(p))
     return out
@@ -469,6 +470,58 @@ def per_query(sel: dict) -> None:
     (FINAL / "per_query.md").write_text("\n".join(lines) + "\n")
 
 
+def list_size(sel: dict, full="_long_h512_noise0_full", base="_long_h512_noise0") -> None:
+    """WEB30K DASALC trained on whole lists vs on lists cut to 200 docs (otherwise identical)."""
+    ds = "MSLR-WEB30K"
+    d, lg = sel[ds]["data"], sel[ds]["lgbm"]
+    def runs_of(cfg):
+        return [Run(p) for p in sorted((RESULTS / "dasalc").glob(f"{ds}_f1{cfg}_s[0-9].json"))]
+    F, B = runs_of(full), runs_of(base)
+    if not F:
+        print("list-size experiment: no results yet", flush=True)
+        return
+    for r in F + B:
+        check_stored(d, r)
+    a = d.pq(lg.path.stem, lg.scores, 5)
+    keep = ~np.isnan(a)
+    n = d.group[keep]
+    cap = B[0].r["args"]["list_size"]
+    masks = {"all queries": np.ones(keep.sum(), bool), f"≤{cap} docs": n <= cap, f">{cap} docs": n > cap}
+    rows = []
+    for label, runs, key in ((f"lists cut to {cap}", B, "base"), ("whole lists", F, "full")):
+        per_seed = [d.pq(r.path.stem, r.scores, 5)[keep] for r in runs]
+        ens = d.pq(f"ens{key}", ens_scores(runs), 5)[keep]
+        row = [label, len(runs), f"{np.mean([r.vali() for r in runs]) * 100:.2f}",
+               ", ".join(r.r["stopped_by"] for r in runs)]
+        for m in masks.values():
+            row += [pct(np.mean([v[m].mean() for v in per_seed])), pct(ens[m].mean()),
+                    f"{100 * (ens[m].mean() - a[keep][m].mean()):+.2f}"]
+        rows.append(row)
+        if key == "full":
+            fe = ens
+        else:
+            be = ens
+    head = ["DASALC σ=0 trained on", "seeds", "vali NDCG@5", "stopped by"]
+    for m in masks:
+        head += [f"{m}: mean", f"{m}: ens", f"{m}: ens − λMART"]
+    tests = []
+    for label, m in masks.items():
+        pv = stats.ttest_rel(fe[m], be[m]).pvalue
+        tests.append(f"| {label} | {int(m.sum())} | {100 * (fe[m].mean() - be[m].mean()):+.2f} | {pv:.1e} |")
+        fact(f"WEB30K whole-list minus 200-cut DASALC σ=0 ensemble, NDCG@5, {label}; p",
+             f"{100 * (fe[m].mean() - be[m].mean()):+.2f}; p = {pv:.1e}", "results/final/list_size.md")
+    write_md(FINAL / "list_size.md", "List-size test: WEB30K DASALC σ=0 trained on whole lists", head, rows,
+             f"""
+Both rows use identical settings (`{base}` from session E vs `{full}` from session F) except the
+training list size: {cap} documents sampled per query, or every document. Test NDCG@5, skip rule; "mean" is
+over the seeds, "ens" averages the seeds' scores; λMART = the grid winner ({pct(a[keep].mean())}).
+Validation NDCG@5 is the mean over seeds.
+""")
+    with open(FINAL / "list_size.md", "a") as f:
+        f.write("\n## Whole lists minus cut lists (ensembles, paired t-test per query)\n\n"
+                "| queries | n | difference | p |\n|---|---|---|---|\n" + "\n".join(tests) + "\n")
+
+
 def train_size(sel: dict) -> None:
     import matplotlib
     matplotlib.use("Agg")
@@ -633,6 +686,7 @@ def main() -> None:
     crossover(sel)
     per_query(sel)
     train_size(sel)
+    list_size(sel)
     if not a.skip_latency:
         latency(sel)
     lines = ["# Facts sheet", "", "Every number the report may use, with the file it comes from. "
