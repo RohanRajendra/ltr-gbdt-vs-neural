@@ -1,0 +1,55 @@
+MSLR-WEB30K f1 on cuda: 18919 train q, load 310s, log1p on, noise 0.0, attention on
+epoch 1: loss 383.0771  vali ndcg@5 0.4695  17s
+epoch 2: loss 381.3436  vali ndcg@5 0.4811  16s
+epoch 3: loss 380.8893  vali ndcg@5 0.4888  16s
+epoch 4: loss 380.4229  vali ndcg@5 0.4893  17s
+epoch 5: loss 380.1342  vali ndcg@5 0.4934  17s
+epoch 6: loss 379.8393  vali ndcg@5 0.4920  17s
+epoch 7: loss 379.6071  vali ndcg@5 0.4948  17s
+epoch 8: loss 379.8466  vali ndcg@5 0.4947  16s
+epoch 9: loss 379.5761  vali ndcg@5 0.4946  17s
+epoch 10: loss 379.4309  vali ndcg@5 0.4993  17s
+epoch 11: loss 379.3239  vali ndcg@5 0.4955  17s
+epoch 12: loss 378.9216  vali ndcg@5 0.4968  17s
+epoch 13: loss 378.9069  vali ndcg@5 0.4965  17s
+epoch 14: loss 378.8178  vali ndcg@5 0.4991  17s
+epoch 15: loss 378.6277  vali ndcg@5 0.4944  17s
+{
+  "dataset": "MSLR-WEB30K",
+  "fold": 1,
+  "log1p": true,
+  "device": "cuda",
+  "epochs_run": 15,
+  "best_vali_ndcg5": 0.4993,
+  "load_sec": 310.1,
+  "train_sec": 249.5,
+  "epoch_sec": [
+    16.9,
+    15.5,
+    15.8,
+    16.6,
+    17.1,
+    17.3,
+    16.7,
+    16.4,
+    16.8,
+    16.8,
+    16.8,
+    16.8,
+    16.7,
+    16.7,
+    16.8
+  ],
+  "predict_ms_per_query": 0.3973,
+  "gpu_name": "Tesla T4",
+  "peak_gpu_mem_gb": 0.46,
+  "ndcg@1_one": 0.5022,
+  "ndcg@1_zero": 0.4722,
+  "ndcg@1_skip": 0.4868,
+  "ndcg@5_one": 0.4996,
+  "ndcg@5_zero": 0.4696,
+  "ndcg@5_skip": 0.4841,
+  "ndcg@10_one": 0.5201,
+  "ndcg@10_zero": 0.4902,
+  "ndcg@10_skip": 0.5053
+}
