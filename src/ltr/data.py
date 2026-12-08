@@ -132,3 +132,18 @@ def load_split(name: str, split: str, fold: int = 1, use_cache: bool = True) -> 
         CACHE.mkdir(parents=True, exist_ok=True)
         np.savez(cache, X=s.X, y=s.y, qid=s.qid, group=s.group)
     return s
+
+
+def sample_queries(s: Split, frac: float, seed: int = 0) -> Split:
+    """Keep a seeded fraction of the queries (rounded, at least 1), in file order."""
+    n = max(1, round(frac * s.n_queries))
+    keep = np.zeros(s.n_queries, bool)
+    keep[np.random.default_rng(seed).permutation(s.n_queries)[:n]] = True
+    return _subset(s, keep)
+
+
+def head_queries(s: Split, n: int) -> Split:
+    """Keep the first n queries (used by smoke tests)."""
+    keep = np.zeros(s.n_queries, bool)
+    keep[:n] = True
+    return _subset(s, keep)

@@ -1,0 +1,124 @@
+"""Job suites for scripts/run_suite.py.
+
+SUITES: name -> list of (tag, script, args). args[0] is the dataset. args may also be a
+function results_dir -> list, resolved when the config starts (for "use the grid winner").
+POST: name -> list of post-steps run after the suite ("keep_best_model").
+The tag is the results file suffix: results/<lgbm|dasalc>/<dataset>_f<fold><tag>.json.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+LEAVES = (200, 500, 1000)
+LRS = (0.01, 0.05, 0.1, 0.5)
+TREES = ["--max-trees", "1000", "--eval-trees", "300,500,1000"]
+SAVE = ["--save-scores", "--save-model"]
+
+# Qin et al. WEB30K settings (docs/KAGGLE.md Job 2) plus the output-layer dropout.
+PAPER = ["--hidden", "512", "--layers", "3", "--attn-layers", "4", "--heads", "2",
+         "--head-size", "100", "--noise", "1.5", "--batch", "128", "--list-size", "200",
+         "--out-dropout", "0.4", "--patience", "10"]
+
+
+def with_opt(args: list[str], flag: str, value) -> list[str]:
+    """Copy of args with flag set to value (replaced if present, appended if not)."""
+    args = list(args)
+    if flag in args:
+        args[args.index(flag) + 1] = str(value)
+    else:
+        args += [flag, str(value)]
+    return args
+
+
+def lgbm_grid(dataset: str, leaves=LEAVES, lrs=LRS):
+    return [(f"_g_l{l}_lr{lr}", "run_lgbm.py",
+             [dataset, "--leaves", str(l), "--lr", str(lr), *TREES, *SAVE])
+            for l in leaves for lr in lrs]
+
+
+def _best_json(results: Path, kind: str, dataset: str, prefix: str, key):
+    runs = [json.loads(p.read_text()) for p in (results / kind).glob(f"{dataset}_f1{prefix}*.json")]
+    runs = [r for r in runs if "frac" not in r.get("tag", r.get("args", {}).get("tag", ""))]
+    return max(runs, key=key) if runs else None
+
+
+def lgbm_winner_frac(frac: float):
+    """Grid-winner leaves/lr on WEB30K, with a fraction of the training queries."""
+    def resolve(results: Path) -> list[str]:
+        best = _best_json(results, "lgbm", "MSLR-WEB30K", "_g_",
+                          key=lambda r: r["by_trees"][str(r["chosen_trees"])]["vali_ndcg5_skip"])
+        if best is None:
+            raise RuntimeError("no lgbm_grid_web30k results yet: run that suite first")
+        print(f"grid winner: {best['tag']}", flush=True)
+        return ["MSLR-WEB30K", "--leaves", str(best["args"]["leaves"]), "--lr", str(best["args"]["lr"]),
+                *TREES, "--save-scores", "--train-frac", str(frac), "--frac-seed", "0"]
+    return resolve
+
+
+def dasalc(dataset: str, epochs: int, seed: int = 0, budget_min: float = 60, extra=()):
+    return [dataset, *PAPER, "--epochs", str(epochs), "--seed", str(seed),
+            "--time-budget-min", str(budget_min), *extra, *SAVE]
+
+
+def dasalc_winner_frac(frac: float):
+    """Best dasalc_web30k config by vali NDCG@5 (falls back to the paper h512 config)."""
+    def resolve(results: Path) -> list[str]:
+        best = _best_json(results, "dasalc", "MSLR-WEB30K", "_p_", key=lambda r: r["best_vali_ndcg5"])
+        if best is None:
+            print("no dasalc_web30k results here: using the paper h512 config", flush=True)
+            args = dasalc("MSLR-WEB30K", 60)
+        else:
+            print(f"best dasalc_web30k config: {best['args']['tag']}", flush=True)
+            b = best["args"]
+            args = with_opt(with_opt(with_opt(dasalc("MSLR-WEB30K", b["epochs"]), "--hidden", b["hidden"]),
+                                     "--noise", b["noise"]), "--seed", 0)
+        return [*args, "--train-frac", str(frac), "--frac-seed", "0"]
+    return resolve
+
+
+SUITES: dict[str, list] = {
+    # Laptop, CPU. Each: 3 leaves x 4 learning rates, 1000 trees scored at 300/500/1000.
+    "lgbm_grid_web30k": lgbm_grid("MSLR-WEB30K"),
+    "lgbm_grid_yahoo": lgbm_grid("yahoo-set1"),
+    "lgbm_grid_web10k": lgbm_grid("MSLR-WEB10K"),
+    "lgbm_trainfrac_web30k": [(f"_frac{f}_s0", "run_lgbm.py", lgbm_winner_frac(f)) for f in (0.1, 0.3)],
+    # Kaggle CPU, full Istella (needs ~20 GB RAM): one kernel per leaves value.
+    **{f"lgbm_istella_l{l}": lgbm_grid("istella", leaves=(l,), lrs=(0.05, 0.1)) for l in LEAVES},
+    # GPU (Colab A, Kaggle duplicate).
+    "dasalc_web30k": [
+        ("_p_h512_s0", "run_dasalc.py", dasalc("MSLR-WEB30K", 60)),
+        ("_p_h1024_s0", "run_dasalc.py", with_opt(dasalc("MSLR-WEB30K", 40), "--hidden", 1024)),
+        ("_p_h2048_s0", "run_dasalc.py", with_opt(dasalc("MSLR-WEB30K", 30), "--hidden", 2048)),
+        ("_p_h512_noise0_s0", "run_dasalc.py", with_opt(dasalc("MSLR-WEB30K", 40), "--noise", 0)),
+        ("_p_h512_s1", "run_dasalc.py", dasalc("MSLR-WEB30K", 60, seed=1)),
+        ("_p_h512_s2", "run_dasalc.py", dasalc("MSLR-WEB30K", 60, seed=2)),
+    ],
+    # GPU (Colab B, Kaggle duplicate). Yahoo: log1p is off automatically.
+    "dasalc_yahoo_istellas": [
+        (f"_p_h512_s{s}", "run_dasalc.py", dasalc(d, 60, seed=s, budget_min=45))
+        for d in ("yahoo-set1", "istella-s") for s in (0, 1, 2)
+    ],
+    # Kaggle GPU only (RAM). 3 x 170 min fits the 9 h budget inside the 12 h session.
+    "dasalc_istella": [(f"_p_h512_s{s}", "run_dasalc.py", dasalc("istella", 30, seed=s, budget_min=170))
+                       for s in (0, 1, 2)],
+    # Colab C.
+    "dasalc_trainfrac_web30k": [(f"_p_best_frac{f}_s0", "run_dasalc.py", dasalc_winner_frac(f))
+                                for f in (0.1, 0.3)],
+    # Laptop (MPS): small datasets, where the crossover may sit.
+    "dasalc_small": [(f"_p_h512_s0", "run_dasalc.py", dasalc(d, 60, budget_min=60))
+                     for d in ("MQ2007", "MQ2008", "MSLR-WEB10K")],
+}
+
+POST = {name: ["keep_best_model"] for name in SUITES if name.startswith("lgbm_grid") or
+        name.startswith("lgbm_istella")}
+
+# Datasets each suite reads, so Kaggle/Colab know which inputs to expect.
+DATA = {
+    "lgbm_grid_web30k": ["MSLR-WEB30K"], "lgbm_grid_yahoo": ["yahoo-set1"],
+    "lgbm_grid_web10k": ["MSLR-WEB10K"], "lgbm_trainfrac_web30k": ["MSLR-WEB30K"],
+    **{f"lgbm_istella_l{l}": ["istella"] for l in LEAVES},
+    "dasalc_web30k": ["MSLR-WEB30K"], "dasalc_yahoo_istellas": ["yahoo-set1", "istella-s"],
+    "dasalc_istella": ["istella"], "dasalc_trainfrac_web30k": ["MSLR-WEB30K"],
+    "dasalc_small": ["MQ2007", "MQ2008", "MSLR-WEB10K"],
+}
