@@ -21,6 +21,9 @@ PAPER = ["--hidden", "512", "--layers", "3", "--attn-layers", "4", "--heads", "2
          "--out-dropout", "0.4", "--patience", "10"]
 
 
+NOISE0 = ["--noise", "0"]  # later flags win in argparse, so this overrides PAPER's 1.5
+
+
 def with_opt(args: list[str], flag: str, value) -> list[str]:
     """Copy of args with flag set to value (replaced if present, appended if not)."""
     args = list(args)
@@ -93,11 +96,16 @@ SUITES: dict[str, list] = {
         ("_p_h512_noise0_s0", "run_dasalc.py", with_opt(dasalc("MSLR-WEB30K", 40), "--noise", 0)),
         ("_p_h512_s1", "run_dasalc.py", dasalc("MSLR-WEB30K", 60, seed=1)),
         ("_p_h512_s2", "run_dasalc.py", dasalc("MSLR-WEB30K", 60, seed=2)),
+        # Added after session A: noise 0 won on vali by ~5 points, so it gets seeds too.
+        *[(f"_p_h512_noise0_s{s}", "run_dasalc.py", dasalc("MSLR-WEB30K", 40, seed=s, extra=NOISE0))
+          for s in (1, 2)],
     ],
     # GPU (Colab B, Kaggle duplicate). Yahoo: log1p is off automatically.
+    # Noise 0 first (best on WEB30K vali in session A), then the paper's noise 1.5.
     "dasalc_yahoo_istellas": [
-        (f"_p_h512_s{s}", "run_dasalc.py", dasalc(d, 60, seed=s, budget_min=45))
-        for d in ("yahoo-set1", "istella-s") for s in (0, 1, 2)
+        (f"_p_h512{n}_s{s}", "run_dasalc.py", dasalc(d, 40 if n else 60, seed=s, budget_min=45,
+                                                   extra=NOISE0 if n else ()))
+        for n in ("_noise0", "") for d in ("yahoo-set1", "istella-s") for s in (0, 1, 2)
     ],
     # Kaggle GPU only (RAM). 3 x 170 min fits the 9 h budget inside the 12 h session.
     "dasalc_istella": [(f"_p_h512_s{s}", "run_dasalc.py", dasalc("istella", 30, seed=s, budget_min=170))
@@ -106,8 +114,9 @@ SUITES: dict[str, list] = {
     "dasalc_trainfrac_web30k": [(f"_p_best_frac{f}_s0", "run_dasalc.py", dasalc_winner_frac(f))
                                 for f in (0.1, 0.3)],
     # Laptop (MPS): small datasets, where the crossover may sit.
-    "dasalc_small": [(f"_p_h512_s0", "run_dasalc.py", dasalc(d, 60, budget_min=60))
-                     for d in ("MQ2007", "MQ2008", "MSLR-WEB10K")],
+    "dasalc_small": [(f"_p_h512{n}_s0", "run_dasalc.py", dasalc(d, 60, budget_min=60,
+                                                                extra=NOISE0 if n else ()))
+                     for n in ("_noise0", "") for d in ("MQ2007", "MQ2008", "MSLR-WEB10K")],
 }
 
 POST = {name: ["keep_best_model"] for name in SUITES if name.startswith("lgbm_grid") or
