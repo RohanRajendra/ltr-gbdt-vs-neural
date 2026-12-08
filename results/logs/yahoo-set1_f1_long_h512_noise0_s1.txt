@@ -1,0 +1,67 @@
+loading yahoo-set1 (first load parses the text files: ~5 min for WEB30K, ~30 min for full Istella; then it uses the .npz cache)
+yahoo-set1 f1 on cuda: 19944 train q, load 5s, log1p off, noise 0.0, attention on
+epoch 1: loss 102.7870  vali ndcg@5 0.7090  15s
+epoch 2: loss 102.1664  vali ndcg@5 0.7205  18s
+epoch 3: loss 102.0026  vali ndcg@5 0.7231  15s
+epoch 4: loss 101.9473  vali ndcg@5 0.7237  17s
+epoch 5: loss 101.8607  vali ndcg@5 0.7253  22s
+epoch 6: loss 101.8021  vali ndcg@5 0.7272  19s
+epoch 7: loss 101.7099  vali ndcg@5 0.7257  30s
+epoch 8: loss 101.6548  vali ndcg@5 0.7295  16s
+epoch 9: loss 101.5915  vali ndcg@5 0.7257  17s
+epoch 10: loss 101.5393  vali ndcg@5 0.7255  14s
+epoch 11: loss 101.5251  vali ndcg@5 0.7241  28s
+epoch 12: loss 101.4351  vali ndcg@5 0.7274  20s
+epoch 13: loss 101.3628  vali ndcg@5 0.7224  21s
+epoch 14: loss 101.3070  vali ndcg@5 0.7206  21s
+epoch 15: loss 101.2539  vali ndcg@5 0.7202  21s
+epoch 16: loss 101.1511  vali ndcg@5 0.7212  31s
+epoch 17: loss 101.0706  vali ndcg@5 0.7218  11s
+epoch 18: loss 101.0131  vali ndcg@5 0.7211  20s
+{
+  "dataset": "yahoo-set1",
+  "fold": 1,
+  "log1p": false,
+  "device": "cuda",
+  "epochs_run": 18,
+  "stopped_by": "patience",
+  "time_budget_min_effective": 150.0,
+  "run_note": "Colab, 4 suites in parallel on one GPU: timings not comparable",
+  "n_train_queries": 19944,
+  "n_train_queries_full": 19944,
+  "best_vali_ndcg5": 0.7295,
+  "load_sec": 4.9,
+  "train_sec": 354.4,
+  "epoch_sec": [
+    14.7,
+    17.8,
+    15.2,
+    17.0,
+    22.1,
+    18.7,
+    30.0,
+    16.1,
+    17.1,
+    13.7,
+    28.4,
+    19.7,
+    20.6,
+    20.6,
+    21.1,
+    30.6,
+    10.8,
+    20.2
+  ],
+  "predict_ms_per_query": 2.1827,
+  "gpu_name": "NVIDIA L4",
+  "peak_gpu_mem_gb": 0.69,
+  "ndcg@1_one": 0.709,
+  "ndcg@1_zero": 0.6735,
+  "ndcg@1_skip": 0.6983,
+  "ndcg@5_one": 0.7371,
+  "ndcg@5_zero": 0.7016,
+  "ndcg@5_skip": 0.7274,
+  "ndcg@10_one": 0.7814,
+  "ndcg@10_zero": 0.7458,
+  "ndcg@10_skip": 0.7733
+}

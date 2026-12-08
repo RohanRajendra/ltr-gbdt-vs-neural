@@ -13,3 +13,10 @@
 
 Each JSON stores NDCG@1/5/10 under three rules for queries with no relevant document:
 `_one` (LightGBM's rule), `_zero` (TF-Ranking's rule) and `_skip` (left out; used in the report).
+
+## final/ (Phase 3, `scripts/analyze.py`)
+Every number the report uses. Rebuild with `uv run python scripts/analyze.py` (a few minutes; the
+latency step wants an idle CPU). Start from `facts.md`: one line per claim, with its source file.
+`main_table`, `empty_rule`, `significance`, `crossover`, `per_query` (where each model wins, and a
+50/50 blend), `train_size`, `latency`; `provenance.md` says which machine produced each run.
+Final-protocol runs: LightGBM `_g_*` (grid), `_es_l31` (MQ2007/MQ2008); DASALC `_p_*`, `_long_*`.

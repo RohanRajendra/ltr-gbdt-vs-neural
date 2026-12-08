@@ -1,0 +1,38 @@
+loading istella-s (first load parses the text files: ~5 min for WEB30K, ~30 min for full Istella; then it uses the .npz cache)
+istella-s fold 1: train 19245 q / 2043304 docs, vali 7211 q, test 6562 q, 220 feats  (load 4s)
+[100] 87s
+[200] 168s
+[300] 246s
+[400] 322s
+[500] 382s
+[600] 455s
+[700] 521s
+[800] 591s
+[900] 648s
+[1000] 699s
+trees 300: vali ndcg@5 0.7267  test ndcg@5 0.7142
+trees 500: vali ndcg@5 0.7311  test ndcg@5 0.7165
+trees 1000: vali ndcg@5 0.7351  test ndcg@5 0.7193
+{
+  "dataset": "istella-s",
+  "fold": 1,
+  "tag": "_g_l1000_lr0.05",
+  "best_iter": 1000,
+  "chosen_trees": 1000,
+  "n_train_queries": 19245,
+  "n_train_queries_full": 19245,
+  "load_sec": 3.7,
+  "train_sec": 824.2,
+  "predict_ms_per_query": 5.306,
+  "n_test_queries": 6562,
+  "frac_test_queries_no_rel": 0.0051813471502590676,
+  "ndcg@1_one": 0.7238,
+  "ndcg@1_zero": 0.7186,
+  "ndcg@1_skip": 0.7224,
+  "ndcg@5_one": 0.7208,
+  "ndcg@5_zero": 0.7156,
+  "ndcg@5_skip": 0.7193,
+  "ndcg@10_one": 0.784,
+  "ndcg@10_zero": 0.7788,
+  "ndcg@10_skip": 0.7829
+}

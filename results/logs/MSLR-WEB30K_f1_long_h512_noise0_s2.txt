@@ -1,0 +1,89 @@
+loading MSLR-WEB30K (first load parses the text files: ~5 min for WEB30K, ~30 min for full Istella; then it uses the .npz cache)
+MSLR-WEB30K f1 on cuda: 18919 train q, load 13s, log1p on, noise 0.0, attention on
+epoch 1: loss 384.0314  vali ndcg@5 0.4696  35s
+epoch 2: loss 381.6471  vali ndcg@5 0.4780  40s
+epoch 3: loss 381.0797  vali ndcg@5 0.4851  38s
+epoch 4: loss 380.8283  vali ndcg@5 0.4886  36s
+epoch 5: loss 380.4674  vali ndcg@5 0.4904  39s
+epoch 6: loss 380.2593  vali ndcg@5 0.4930  39s
+epoch 7: loss 380.2120  vali ndcg@5 0.4933  37s
+epoch 8: loss 380.1785  vali ndcg@5 0.4969  38s
+epoch 9: loss 379.8762  vali ndcg@5 0.4981  40s
+epoch 10: loss 379.7119  vali ndcg@5 0.4977  37s
+epoch 11: loss 379.7900  vali ndcg@5 0.4990  42s
+epoch 12: loss 379.7107  vali ndcg@5 0.4956  39s
+epoch 13: loss 379.4244  vali ndcg@5 0.4996  38s
+epoch 14: loss 379.2919  vali ndcg@5 0.5011  37s
+epoch 15: loss 379.1590  vali ndcg@5 0.5014  34s
+epoch 16: loss 379.0153  vali ndcg@5 0.4995  21s
+epoch 17: loss 379.1151  vali ndcg@5 0.5024  15s
+epoch 18: loss 378.9478  vali ndcg@5 0.5010  24s
+epoch 19: loss 378.8284  vali ndcg@5 0.5047  34s
+epoch 20: loss 378.6903  vali ndcg@5 0.5032  37s
+epoch 21: loss 378.5792  vali ndcg@5 0.5025  42s
+epoch 22: loss 378.5348  vali ndcg@5 0.5043  38s
+epoch 23: loss 378.3077  vali ndcg@5 0.5023  38s
+epoch 24: loss 378.3189  vali ndcg@5 0.5001  40s
+epoch 25: loss 378.0249  vali ndcg@5 0.4994  38s
+epoch 26: loss 378.0628  vali ndcg@5 0.4994  38s
+epoch 27: loss 378.0400  vali ndcg@5 0.5026  42s
+epoch 28: loss 377.8443  vali ndcg@5 0.5042  37s
+epoch 29: loss 377.6000  vali ndcg@5 0.5037  37s
+{
+  "dataset": "MSLR-WEB30K",
+  "fold": 1,
+  "log1p": true,
+  "device": "cuda",
+  "epochs_run": 29,
+  "stopped_by": "patience",
+  "time_budget_min_effective": 150.0,
+  "run_note": "Colab, 4 suites in parallel on one GPU: timings not comparable",
+  "n_train_queries": 18919,
+  "n_train_queries_full": 18919,
+  "best_vali_ndcg5": 0.5047,
+  "load_sec": 12.5,
+  "train_sec": 1048.3,
+  "epoch_sec": [
+    34.8,
+    40.2,
+    38.0,
+    35.9,
+    39.2,
+    39.0,
+    36.7,
+    38.0,
+    39.9,
+    36.8,
+    42.0,
+    38.6,
+    38.3,
+    36.7,
+    33.9,
+    21.0,
+    15.0,
+    23.7,
+    33.7,
+    36.7,
+    41.8,
+    38.1,
+    38.0,
+    39.8,
+    38.5,
+    37.8,
+    42.1,
+    37.2,
+    37.0
+  ],
+  "predict_ms_per_query": 3.0876,
+  "gpu_name": "NVIDIA L4",
+  "peak_gpu_mem_gb": 0.95,
+  "ndcg@1_one": 0.5089,
+  "ndcg@1_zero": 0.4789,
+  "ndcg@1_skip": 0.4937,
+  "ndcg@5_one": 0.5052,
+  "ndcg@5_zero": 0.4752,
+  "ndcg@5_skip": 0.4899,
+  "ndcg@10_one": 0.5255,
+  "ndcg@10_zero": 0.4956,
+  "ndcg@10_skip": 0.5109
+}

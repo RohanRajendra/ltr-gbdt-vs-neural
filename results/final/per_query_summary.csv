@@ -1,0 +1,8 @@
+dataset,DASALC,queries,DASALC wins,ties,λMART wins,λMART,DASALC,50/50 blend,blend − λMART,p (blend vs λMART),per-query oracle
+WEB30K,DASALC_p_h512_noise0-ens,6117,45.3%,11.4%,43.3%,50.04,50.10,51.12,+1.08,1.3e-21,55.28
+Yahoo,DASALC_long_h512_noise0-ens,6735,32.6%,23.8%,43.6%,75.24,73.33,75.45,+0.22,3.0e-02,78.90
+Istella,DASALC_long_h512_noise0-ens,9785,35.6%,7.4%,57.0%,71.16,67.01,71.29,+0.13,2.2e-02,74.63
+Istella-S,DASALC_p_h512_noise0-ens,6528,40.2%,8.8%,51.0%,71.93,69.93,72.26,+0.33,3.5e-09,76.00
+WEB10K,DASALC_p_h512_noise0,1928,40.8%,11.0%,48.2%,47.71,46.38,48.00,+0.28,1.9e-01,52.17
+MQ2007,DASALC_p_h512_noise0,290,30.7%,31.4%,37.9%,51.77,50.08,52.44,+0.67,2.8e-01,57.74
+MQ2008,DASALC_p_h512_noise0,105,30.5%,19.0%,50.5%,65.75,59.91,65.68,-0.07,9.5e-01,71.13

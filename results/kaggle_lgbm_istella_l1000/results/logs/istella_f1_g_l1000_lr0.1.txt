@@ -1,0 +1,37 @@
+istella fold 1: train 20845 q / 6576164 docs, vali 2374 q, test 9799 q, 220 feats  (load 71s)
+[100] 418s
+[200] 780s
+[300] 1102s
+[400] 1409s
+[500] 1726s
+[600] 2027s
+[700] 2335s
+[800] 2651s
+[900] 2968s
+[1000] 3284s
+trees 300: vali ndcg@5 0.7097  test ndcg@5 0.7014
+trees 500: vali ndcg@5 0.7112  test ndcg@5 0.7043
+trees 1000: vali ndcg@5 0.7152  test ndcg@5 0.7090
+{
+  "dataset": "istella",
+  "fold": 1,
+  "tag": "_g_l1000_lr0.1",
+  "best_iter": 1000,
+  "chosen_trees": 1000,
+  "n_train_queries": 20845,
+  "n_train_queries_full": 20845,
+  "load_sec": 71.1,
+  "train_sec": 4200.4,
+  "predict_ms_per_query": 41.0344,
+  "n_test_queries": 9799,
+  "frac_test_queries_no_rel": 0.0014287172160424534,
+  "ndcg@1_one": 0.7426,
+  "ndcg@1_zero": 0.7412,
+  "ndcg@1_skip": 0.7422,
+  "ndcg@5_one": 0.7094,
+  "ndcg@5_zero": 0.7079,
+  "ndcg@5_skip": 0.709,
+  "ndcg@10_one": 0.7595,
+  "ndcg@10_zero": 0.7581,
+  "ndcg@10_skip": 0.7592
+}

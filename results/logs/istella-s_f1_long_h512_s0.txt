@@ -1,0 +1,201 @@
+loading istella-s (first load parses the text files: ~5 min for WEB30K, ~30 min for full Istella; then it uses the .npz cache)
+istella-s f1 on cuda: 19245 train q, load 11s, log1p on, noise 1.5, attention on
+epoch 1: loss 104.3410  vali ndcg@5 0.5947  24s
+epoch 2: loss 100.2679  vali ndcg@5 0.6019  31s
+epoch 3: loss 99.3756  vali ndcg@5 0.6062  42s
+epoch 4: loss 98.8138  vali ndcg@5 0.6077  40s
+epoch 5: loss 98.5386  vali ndcg@5 0.6120  42s
+epoch 6: loss 98.2267  vali ndcg@5 0.6181  38s
+epoch 7: loss 97.9063  vali ndcg@5 0.6145  43s
+epoch 8: loss 97.7960  vali ndcg@5 0.6131  39s
+epoch 9: loss 97.6255  vali ndcg@5 0.6168  39s
+epoch 10: loss 97.3954  vali ndcg@5 0.6183  38s
+epoch 11: loss 97.3579  vali ndcg@5 0.6196  42s
+epoch 12: loss 97.1984  vali ndcg@5 0.6210  41s
+epoch 13: loss 97.0540  vali ndcg@5 0.6177  28s
+epoch 14: loss 96.8780  vali ndcg@5 0.6264  43s
+epoch 15: loss 96.8238  vali ndcg@5 0.6226  38s
+epoch 16: loss 96.7648  vali ndcg@5 0.6210  38s
+epoch 17: loss 96.6645  vali ndcg@5 0.6220  44s
+epoch 18: loss 96.7396  vali ndcg@5 0.6258  37s
+epoch 19: loss 96.4527  vali ndcg@5 0.6291  45s
+epoch 20: loss 96.4473  vali ndcg@5 0.6244  41s
+epoch 21: loss 96.3751  vali ndcg@5 0.6247  44s
+epoch 22: loss 96.2476  vali ndcg@5 0.6289  40s
+epoch 23: loss 96.2018  vali ndcg@5 0.6269  40s
+epoch 24: loss 96.1339  vali ndcg@5 0.6244  41s
+epoch 25: loss 96.1429  vali ndcg@5 0.6281  40s
+epoch 26: loss 96.0976  vali ndcg@5 0.6297  42s
+epoch 27: loss 95.9357  vali ndcg@5 0.6292  39s
+epoch 28: loss 95.9533  vali ndcg@5 0.6264  43s
+epoch 29: loss 95.8741  vali ndcg@5 0.6301  38s
+epoch 30: loss 95.9349  vali ndcg@5 0.6223  44s
+epoch 31: loss 95.8821  vali ndcg@5 0.6272  41s
+epoch 32: loss 95.6666  vali ndcg@5 0.6271  42s
+epoch 33: loss 95.6670  vali ndcg@5 0.6314  43s
+epoch 34: loss 95.6597  vali ndcg@5 0.6267  38s
+epoch 35: loss 95.6802  vali ndcg@5 0.6321  44s
+epoch 36: loss 95.5778  vali ndcg@5 0.6280  39s
+epoch 37: loss 95.6008  vali ndcg@5 0.6284  41s
+epoch 38: loss 95.5499  vali ndcg@5 0.6304  42s
+epoch 39: loss 95.4934  vali ndcg@5 0.6281  41s
+epoch 40: loss 95.4781  vali ndcg@5 0.6251  42s
+epoch 41: loss 95.3773  vali ndcg@5 0.6326  42s
+epoch 42: loss 95.4101  vali ndcg@5 0.6306  41s
+epoch 43: loss 95.2879  vali ndcg@5 0.6308  37s
+epoch 44: loss 95.3193  vali ndcg@5 0.6282  40s
+epoch 45: loss 95.2114  vali ndcg@5 0.6279  41s
+epoch 46: loss 95.1986  vali ndcg@5 0.6293  39s
+epoch 47: loss 95.2337  vali ndcg@5 0.6339  46s
+epoch 48: loss 95.1673  vali ndcg@5 0.6329  30s
+epoch 49: loss 95.1407  vali ndcg@5 0.6258  22s
+epoch 50: loss 95.1097  vali ndcg@5 0.6258  25s
+epoch 51: loss 95.0566  vali ndcg@5 0.6278  36s
+epoch 52: loss 95.1454  vali ndcg@5 0.6311  40s
+epoch 53: loss 95.0240  vali ndcg@5 0.6298  42s
+epoch 54: loss 94.9772  vali ndcg@5 0.6284  40s
+epoch 55: loss 95.0283  vali ndcg@5 0.6359  41s
+epoch 56: loss 95.0854  vali ndcg@5 0.6325  38s
+epoch 57: loss 94.9724  vali ndcg@5 0.6289  42s
+epoch 58: loss 94.9552  vali ndcg@5 0.6308  41s
+epoch 59: loss 94.9243  vali ndcg@5 0.6329  39s
+epoch 60: loss 94.8686  vali ndcg@5 0.6311  41s
+epoch 61: loss 94.8588  vali ndcg@5 0.6343  40s
+epoch 62: loss 94.8217  vali ndcg@5 0.6272  41s
+epoch 63: loss 94.8511  vali ndcg@5 0.6290  38s
+epoch 64: loss 94.7760  vali ndcg@5 0.6313  30s
+epoch 65: loss 94.7665  vali ndcg@5 0.6283  33s
+epoch 66: loss 94.6835  vali ndcg@5 0.6281  34s
+epoch 67: loss 94.7034  vali ndcg@5 0.6287  31s
+epoch 68: loss 94.7300  vali ndcg@5 0.6312  33s
+epoch 69: loss 94.6569  vali ndcg@5 0.6299  32s
+epoch 70: loss 94.6110  vali ndcg@5 0.6320  30s
+epoch 71: loss 94.6801  vali ndcg@5 0.6270  31s
+epoch 72: loss 94.7232  vali ndcg@5 0.6306  30s
+epoch 73: loss 94.6354  vali ndcg@5 0.6264  30s
+epoch 74: loss 94.6143  vali ndcg@5 0.6256  30s
+epoch 75: loss 94.5883  vali ndcg@5 0.6262  34s
+epoch 76: loss 94.5926  vali ndcg@5 0.6282  35s
+epoch 77: loss 94.6176  vali ndcg@5 0.6311  32s
+epoch 78: loss 94.5333  vali ndcg@5 0.6249  32s
+epoch 79: loss 94.4868  vali ndcg@5 0.6310  35s
+epoch 80: loss 94.5276  vali ndcg@5 0.6269  31s
+epoch 81: loss 94.4863  vali ndcg@5 0.6303  34s
+epoch 82: loss 94.4510  vali ndcg@5 0.6304  32s
+epoch 83: loss 94.5197  vali ndcg@5 0.6313  31s
+epoch 84: loss 94.4149  vali ndcg@5 0.6283  30s
+epoch 85: loss 94.4435  vali ndcg@5 0.6259  32s
+{
+  "dataset": "istella-s",
+  "fold": 1,
+  "log1p": true,
+  "device": "cuda",
+  "epochs_run": 85,
+  "stopped_by": "patience",
+  "time_budget_min_effective": 150.0,
+  "run_note": "Colab, 4 suites in parallel on one GPU: timings not comparable",
+  "n_train_queries": 19245,
+  "n_train_queries_full": 19245,
+  "best_vali_ndcg5": 0.6359,
+  "load_sec": 10.7,
+  "train_sec": 3182.2,
+  "epoch_sec": [
+    23.9,
+    31.1,
+    42.4,
+    40.2,
+    42.4,
+    38.4,
+    42.8,
+    39.3,
+    38.9,
+    37.5,
+    42.1,
+    40.6,
+    28.5,
+    43.4,
+    38.1,
+    38.4,
+    43.6,
+    37.4,
+    45.2,
+    40.9,
+    43.7,
+    39.9,
+    40.4,
+    41.3,
+    39.6,
+    42.5,
+    38.9,
+    42.6,
+    38.2,
+    44.1,
+    40.9,
+    41.7,
+    42.6,
+    37.7,
+    43.7,
+    38.7,
+    41.3,
+    41.7,
+    40.8,
+    41.8,
+    41.6,
+    41.3,
+    37.4,
+    40.4,
+    41.1,
+    39.3,
+    45.6,
+    30.1,
+    21.9,
+    24.6,
+    36.5,
+    39.6,
+    42.2,
+    39.7,
+    40.9,
+    37.6,
+    41.9,
+    41.1,
+    38.7,
+    41.3,
+    40.3,
+    41.0,
+    37.5,
+    30.3,
+    32.6,
+    34.5,
+    30.7,
+    33.4,
+    31.7,
+    30.4,
+    30.7,
+    30.3,
+    30.1,
+    29.6,
+    34.5,
+    35.3,
+    31.6,
+    31.9,
+    35.0,
+    31.3,
+    33.7,
+    32.3,
+    31.3,
+    29.7,
+    32.4
+  ],
+  "predict_ms_per_query": 2.8791,
+  "gpu_name": "NVIDIA L4",
+  "peak_gpu_mem_gb": 0.87,
+  "ndcg@1_one": 0.6263,
+  "ndcg@1_zero": 0.6211,
+  "ndcg@1_skip": 0.6243,
+  "ndcg@5_one": 0.629,
+  "ndcg@5_zero": 0.6238,
+  "ndcg@5_skip": 0.6271,
+  "ndcg@10_one": 0.6968,
+  "ndcg@10_zero": 0.6916,
+  "ndcg@10_skip": 0.6952
+}

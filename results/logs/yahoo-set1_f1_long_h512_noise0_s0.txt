@@ -1,0 +1,73 @@
+loading yahoo-set1 (first load parses the text files: ~5 min for WEB30K, ~30 min for full Istella; then it uses the .npz cache)
+yahoo-set1 f1 on cuda: 19944 train q, load 107s, log1p off, noise 0.0, attention on
+epoch 1: loss 102.7350  vali ndcg@5 0.7108  14s
+epoch 2: loss 102.1519  vali ndcg@5 0.7185  19s
+epoch 3: loss 102.0206  vali ndcg@5 0.7241  22s
+epoch 4: loss 101.9209  vali ndcg@5 0.7272  14s
+epoch 5: loss 101.8886  vali ndcg@5 0.7258  18s
+epoch 6: loss 101.8046  vali ndcg@5 0.7247  18s
+epoch 7: loss 101.7443  vali ndcg@5 0.7262  15s
+epoch 8: loss 101.6697  vali ndcg@5 0.7263  19s
+epoch 9: loss 101.6119  vali ndcg@5 0.7255  14s
+epoch 10: loss 101.5299  vali ndcg@5 0.7260  20s
+epoch 11: loss 101.5063  vali ndcg@5 0.7281  17s
+epoch 12: loss 101.4308  vali ndcg@5 0.7261  16s
+epoch 13: loss 101.3624  vali ndcg@5 0.7276  21s
+epoch 14: loss 101.2925  vali ndcg@5 0.7259  14s
+epoch 15: loss 101.2384  vali ndcg@5 0.7234  18s
+epoch 16: loss 101.1421  vali ndcg@5 0.7224  14s
+epoch 17: loss 101.0454  vali ndcg@5 0.7220  18s
+epoch 18: loss 101.0013  vali ndcg@5 0.7169  16s
+epoch 19: loss 100.8769  vali ndcg@5 0.7216  18s
+epoch 20: loss 100.8295  vali ndcg@5 0.7220  23s
+epoch 21: loss 100.7601  vali ndcg@5 0.7171  14s
+{
+  "dataset": "yahoo-set1",
+  "fold": 1,
+  "log1p": false,
+  "device": "cuda",
+  "epochs_run": 21,
+  "stopped_by": "patience",
+  "time_budget_min_effective": 150.0,
+  "run_note": "Colab, 4 suites in parallel on one GPU: timings not comparable",
+  "n_train_queries": 19944,
+  "n_train_queries_full": 19944,
+  "best_vali_ndcg5": 0.7281,
+  "load_sec": 107.2,
+  "train_sec": 361.3,
+  "epoch_sec": [
+    14.3,
+    19.4,
+    22.4,
+    13.5,
+    18.0,
+    17.9,
+    15.1,
+    18.7,
+    14.5,
+    20.2,
+    16.9,
+    15.6,
+    21.2,
+    13.8,
+    17.7,
+    14.5,
+    17.5,
+    15.5,
+    17.8,
+    22.7,
+    14.1
+  ],
+  "predict_ms_per_query": 2.5638,
+  "gpu_name": "NVIDIA L4",
+  "peak_gpu_mem_gb": 0.68,
+  "ndcg@1_one": 0.7011,
+  "ndcg@1_zero": 0.6656,
+  "ndcg@1_skip": 0.6901,
+  "ndcg@5_one": 0.7336,
+  "ndcg@5_zero": 0.6981,
+  "ndcg@5_skip": 0.7238,
+  "ndcg@10_one": 0.7791,
+  "ndcg@10_zero": 0.7436,
+  "ndcg@10_skip": 0.771
+}

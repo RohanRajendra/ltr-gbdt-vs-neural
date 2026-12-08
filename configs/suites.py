@@ -107,6 +107,11 @@ SUITES: dict[str, list] = {
     "lgbm_trainfrac_web30k": [(f"_frac{f}_s0", "run_lgbm.py", lgbm_winner_frac(f)) for f in (0.1, 0.3)],
     # Kaggle CPU, full Istella (needs ~20 GB RAM): one kernel per leaves value.
     **{f"lgbm_istella_l{l}": lgbm_grid("istella", leaves=(l,), lrs=(0.05, 0.1)) for l in LEAVES},
+    # Laptop, added Dec 8 for the analysis: Istella-S gets the same grid as full Istella, and
+    # MQ2007/MQ2008 rerun their original setting (31 leaves, early stopping) with saved scores.
+    "lgbm_grid_istella_s": lgbm_grid("istella-s", lrs=(0.05, 0.1)),
+    "lgbm_small": [("_es_l31", "run_lgbm.py", [d, "--leaves", "31", "--min-leaf", "20", "--save-scores"])
+                   for d in ("MQ2007", "MQ2008")],
     # GPU (Colab A, Kaggle duplicate).
     "dasalc_web30k": [
         ("_p_h512_s0", "run_dasalc.py", dasalc("MSLR-WEB30K", 60)),
@@ -145,6 +150,12 @@ SUITES: dict[str, list] = {
     "dasalc_long_yahoo": long_suite("yahoo-set1"),
     "dasalc_long_istella_s": long_suite("istella-s"),
     "dasalc_long_istella": long_suite("istella"),
+    # Added Dec 8 after the per-query analysis: DASALC trails λMART mostly on lists longer than the
+    # 200 docs it is trained on. Same as _long_h512_noise0 except --list-size 0 (whole lists in
+    # training). One suite per seed so a notebook can run the seeds in parallel.
+    **{f"dasalc_fulllist_web30k_s{s}": [(f"_long_h512_noise0_full_s{s}", "run_dasalc.py",
+                                         with_opt(dasalc_long("MSLR-WEB30K", s, True), "--list-size", 0))]
+       for s in (0, 1, 2)},
 }
 
 POST = {name: ["keep_best_model"] for name in SUITES if name.startswith("lgbm_grid") or
@@ -155,9 +166,11 @@ DATA = {
     "lgbm_grid_web30k": ["MSLR-WEB30K"], "lgbm_grid_yahoo": ["yahoo-set1"],
     "lgbm_grid_web10k": ["MSLR-WEB10K"], "lgbm_trainfrac_web30k": ["MSLR-WEB30K"],
     **{f"lgbm_istella_l{l}": ["istella"] for l in LEAVES},
+    "lgbm_grid_istella_s": ["istella-s"], "lgbm_small": ["MQ2007", "MQ2008"],
     "dasalc_web30k": ["MSLR-WEB30K"], "dasalc_yahoo_istellas": ["yahoo-set1", "istella-s"],
     "dasalc_istella": ["istella"], "dasalc_trainfrac_web30k": ["MSLR-WEB30K"],
     "dasalc_small": ["MQ2007", "MQ2008", "MSLR-WEB10K"],
     "dasalc_long_web30k": ["MSLR-WEB30K"], "dasalc_long_yahoo": ["yahoo-set1"],
     "dasalc_long_istella_s": ["istella-s"], "dasalc_long_istella": ["istella"],
+    **{f"dasalc_fulllist_web30k_s{s}": ["MSLR-WEB30K"] for s in (0, 1, 2)},
 }

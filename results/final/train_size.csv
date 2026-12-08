@@ -1,0 +1,7 @@
+model,train fraction,train queries,NDCG@5,source
+λMART,0.1,1892,45.52,results/lgbm/MSLR-WEB30K_f1_frac0.1_s0.json
+λMART,0.3,5676,48.17,results/lgbm/MSLR-WEB30K_f1_frac0.3_s0.json
+λMART,1.0,18919,50.04,results/lgbm/MSLR-WEB30K_f1_g_l1000_lr0.01.json
+DASALC σ=0,0.1,1892,44.99,results/dasalc/MSLR-WEB30K_f1_p_best_frac0.1_s0.json
+DASALC σ=0,0.3,5676,46.92,results/dasalc/MSLR-WEB30K_f1_p_best_frac0.3_s0.json
+DASALC σ=0,1.0,18919,48.91,results/dasalc/MSLR-WEB30K_f1_p_h512_noise0_s0.json
