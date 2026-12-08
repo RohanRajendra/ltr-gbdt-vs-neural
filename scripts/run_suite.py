@@ -54,15 +54,18 @@ def setup_env() -> tuple[dict, Path]:
     if ENV == "laptop":
         results = Path(env.get("LTR_RESULTS_DIR", WORK / "results"))
         return env, results
-    raw, results = WORK / "raw", WORK / "results"
+    # LTR_SUITE_RESULTS: one results folder per suite when several suites run in parallel.
+    raw, results = WORK / "raw", Path(env.get("LTR_SUITE_RESULTS", WORK / "results"))
     for marker in sorted(m for root in INPUTS for m in root.rglob("ltr_layout.txt")):
         dest = raw / marker.read_text().strip()
         dest.mkdir(parents=True, exist_ok=True)
         for f in sorted(marker.parent.iterdir()):
             if f.suffix in (".txt", ".gz", ".svm") and f.name != "ltr_layout.txt" and f.is_file():
                 link = dest / f.name
-                if not link.exists():
+                try:
                     os.symlink(f, link)
+                except FileExistsError:  # linked already (or by a suite running in parallel)
+                    pass
                 print(f"linked {link} -> {f}", flush=True)
     env.update(LTR_DATA_ROOT=str(raw), LTR_RESULTS_DIR=str(results),
                LTR_CACHE_DIR=env.get("LTR_CACHE_DIR", str(WORK / "cache")) if ENV == "sim" else str(WORK / "cache"))

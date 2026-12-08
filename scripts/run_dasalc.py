@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import time
 
 import numpy as np
@@ -50,6 +51,9 @@ p.add_argument("--max-queries", type=int, default=None, help="smoke tests: first
 p.add_argument("--time-budget-min", type=float, default=None,
                help="stop before an epoch that would end past this many minutes of training")
 a = p.parse_args()
+# Parallel runs share one GPU and are slower: LTR_TIME_BUDGET_SCALE stretches the budget so a run
+# is not cut short just because it shares the GPU. LTR_RUN_NOTE is stored in the JSON.
+budget_min = a.time_budget_min and a.time_budget_min * float(os.environ.get("LTR_TIME_BUDGET_SCALE", "1"))
 if a.seed and f"_s{a.seed}" not in a.tag:
     a.tag += f"_s{a.seed}"
 if a.noise is None:
@@ -120,10 +124,10 @@ opt = torch.optim.Adam(model.parameters(), lr=a.lr)
 best, best_state, bad, t0 = -1.0, None, 0, time.time()
 epoch_sec, stopped_by = [], "epochs"
 for ep in range(a.epochs):
-    if a.time_budget_min and epoch_sec and (
-            time.time() - t0 + np.mean(epoch_sec[-3:]) > 60 * a.time_budget_min):
+    if budget_min and epoch_sec and (
+            time.time() - t0 + np.mean(epoch_sec[-3:]) > 60 * budget_min):
         stopped_by = "time_budget"
-        print(f"time budget {a.time_budget_min} min: stopping after {len(epoch_sec)} epochs", flush=True)
+        print(f"time budget {budget_min:.0f} min: stopping after {len(epoch_sec)} epochs", flush=True)
         break
     t_ep = time.time()
     model.train()
@@ -155,7 +159,8 @@ score = predict(model, Lte)
 t_pred = time.time() - t0
 
 res = dict(dataset=a.dataset, fold=a.fold, args=vars(a), log1p=use_log1p, device=dev,
-           epochs_run=len(epoch_sec), stopped_by=stopped_by,
+           epochs_run=len(epoch_sec), stopped_by=stopped_by, time_budget_min_effective=budget_min,
+           run_note=os.environ.get("LTR_RUN_NOTE", ""),
            n_train_queries=len(Ltr), n_train_queries_full=n_train_full,
            best_vali_ndcg5=round(best, 4), load_sec=round(t_load, 1), train_sec=round(t_train, 1),
            epoch_sec=epoch_sec, predict_ms_per_query=round(1000 * t_pred / te.n_queries, 4))
