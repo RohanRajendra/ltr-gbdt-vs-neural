@@ -18,7 +18,7 @@ Times are EST. Code version = the `CODE_VERSION` line printed at the top of each
 | Session | Suite | Started | Finished | Used? |
 |---|---|---|---|---|
 | A | `dasalc_web30k` | Dec 7, ~23:45 | Dec 8, ~01:41 | yes (T4) |
-| B | `dasalc_yahoo_istellas` | | | stopped twice (shared runtime); superseded by E2/E3 |
+| B | `dasalc_yahoo_istellas` (+ WEB30K noise-0 seeds 1, 2) | Dec 8, ~02:30 | Dec 8, ~04:29 (stopped by hand) | yes (T4): noise 0 x 3 seeds on Yahoo and Istella-S, Yahoo noise 1.5 seed 0; the rest superseded by E |
 | D | `dasalc_istella` | Dec 8, ~02:10 | Dec 8, ~03:34 | yes (L4); all 6 runs hit or nearly hit the 30-epoch cap |
 | E1 | `dasalc_long_web30k` (L4) | | | |
 | E2 | `dasalc_long_yahoo` (L4) | | | |

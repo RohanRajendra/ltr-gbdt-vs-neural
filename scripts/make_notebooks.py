@@ -115,8 +115,8 @@ PAR_HEAD = """
 # Colab session E (all): the four longer-training suites in ONE notebook, in parallel
 Runtime: **L4 GPU** (about 53 GB RAM, needed for full Istella). Expected time: about 6-8 h.
 
-The suites run side by side on the same GPU (each run uses at most ~2.5 GB of the L4's 24 GB).
-Running in parallel does not change what is trained (same data, seeds and settings); only the
+The suites train side by side on the same GPU (each run uses at most ~2.5 GB of the L4's 24 GB).
+They load their data one at a time, because loading is the memory peak. Running in parallel does not change what is trained (same data, seeds and settings); only the
 time per epoch goes up, so each run's time cap is doubled to stop a run being cut short.
 The JSONs record this, and their timings are not used in the report.
 
@@ -165,14 +165,24 @@ print(sorted(glob.glob("results/*/*/*.json")))
 
 PAR_RUN = """
 # Start the suites in parallel lanes and print a status table every 5 minutes (also saved to Drive).
-# Leave this cell running. Stopping it does not stop the training processes.
+# Only ONE suite loads its data at a time (loading is the memory peak: full Istella alone needs
+# ~15 GB); training then runs in parallel. Leave this cell running.
 import threading, time, datetime
 from IPython.display import clear_output
 sys.path.insert(0, "/content/code/configs")
 from suites import SUITES as ALL
 lanes = [SUITES[i::LANES] for i in range(LANES)]
 state = {s: "waiting" for s in SUITES}
+load_lock = threading.Lock()
+min_free = [None]
 os.makedirs(os.path.join(DRIVE_DIR, "lane_logs"), exist_ok=True)
+
+def read(path):
+    return open(path, errors="ignore").read() if os.path.exists(path) else ""
+
+def data_loaded(path):  # the suite's data is in memory (or the suite ended)
+    t = read(path)
+    return any(k in t for k in (" on cuda", " on cpu", " finished;", "Traceback"))
 
 def run_lane(suites):
     for s in suites:
@@ -180,21 +190,33 @@ def run_lane(suites):
                    LTR_OUTPUTS_ZIP=os.path.join(DRIVE_DIR, f"outputs_{s}.zip"),
                    LTR_TIME_BUDGET_SCALE=str(BUDGET_SCALE), OMP_NUM_THREADS="2",
                    LTR_RUN_NOTE=f"Colab, {LANES} suites in parallel on one GPU: timings not comparable")
-        state[s] = "running"
-        with open(f"/content/lane_{s}.log", "w") as log:
-            rc = subprocess.call([sys.executable, "/content/code/scripts/run_suite.py", s],
+        path = f"/content/lane_{s}.log"
+        log = open(path, "w")
+        with load_lock:
+            state[s] = "loading data"
+            p = subprocess.Popen([sys.executable, "/content/code/scripts/run_suite.py", s],
                                  env=env, stdout=log, stderr=subprocess.STDOUT)
+            while p.poll() is None and not data_loaded(path):
+                time.sleep(10)
+        state[s] = "training"
+        rc = p.wait()
+        log.close()
         state[s] = f"finished (exit {rc})"
 
+def ram_gb():
+    m = dict(l.split(":") for l in open("/proc/meminfo"))
+    kb = lambda k: int(m[k].split()[0]) / 1e6
+    return kb("MemTotal"), kb("MemAvailable")
+
 def last_line(path):
-    try:
-        lines = [l for l in open(path, errors="ignore").read().splitlines() if l.strip()]
-        return lines[-1][:110] if lines else ""
-    except FileNotFoundError:
-        return ""
+    lines = [l for l in read(path).splitlines() if l.strip()]
+    return lines[-1][:110] if lines else ""
 
 def status():
-    rows = [f"{datetime.datetime.now():%H:%M} UTC"]
+    total, free = ram_gb()
+    min_free[0] = free if min_free[0] is None else min(min_free[0], free)
+    rows = [f"{datetime.datetime.now():%H:%M} UTC   RAM free {free:.1f} of {total:.1f} GB "
+            f"(lowest seen {min_free[0]:.1f} GB)"]
     for s in SUITES:
         done = len(glob.glob(f"/content/results/{s}/dasalc/*.json"))
         rows.append(f"{s:24s} {done}/{len(ALL[s])} configs done  {state[s]}")
@@ -209,10 +231,15 @@ def status():
 threads = [threading.Thread(target=run_lane, args=(l,)) for l in lanes]
 for t in threads:
     t.start()
-    time.sleep(20)  # stagger the starts a little
+    time.sleep(2)  # lane order = SUITES order: full Istella loads first
+last = 0
 while any(t.is_alive() for t in threads):
-    status()
-    time.sleep(300)
+    if time.time() - last > 300:
+        status(); last = time.time()
+    else:
+        free = ram_gb()[1]
+        min_free[0] = free if min_free[0] is None else min(min_free[0], free)
+    time.sleep(15)  # sample RAM every 15 s, print every 5 min
 status()
 print("ALL DONE")
 """

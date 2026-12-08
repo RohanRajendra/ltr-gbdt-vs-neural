@@ -1,0 +1,74 @@
+yahoo-set1 f1 on cuda: 19944 train q, load 149s, log1p off, noise 0.0, attention on
+epoch 1: loss 102.7260  vali ndcg@5 0.7106  10s
+epoch 2: loss 102.1494  vali ndcg@5 0.7192  9s
+epoch 3: loss 102.0157  vali ndcg@5 0.7257  9s
+epoch 4: loss 101.9177  vali ndcg@5 0.7256  9s
+epoch 5: loss 101.8915  vali ndcg@5 0.7276  9s
+epoch 6: loss 101.8082  vali ndcg@5 0.7257  9s
+epoch 7: loss 101.7374  vali ndcg@5 0.7275  9s
+epoch 8: loss 101.6716  vali ndcg@5 0.7280  9s
+epoch 9: loss 101.6179  vali ndcg@5 0.7281  9s
+epoch 10: loss 101.5531  vali ndcg@5 0.7276  9s
+epoch 11: loss 101.5027  vali ndcg@5 0.7268  9s
+epoch 12: loss 101.4316  vali ndcg@5 0.7276  9s
+epoch 13: loss 101.3723  vali ndcg@5 0.7285  9s
+epoch 14: loss 101.3052  vali ndcg@5 0.7250  9s
+epoch 15: loss 101.2561  vali ndcg@5 0.7216  9s
+epoch 16: loss 101.1528  vali ndcg@5 0.7218  9s
+epoch 17: loss 101.0511  vali ndcg@5 0.7187  9s
+epoch 18: loss 101.0011  vali ndcg@5 0.7170  9s
+epoch 19: loss 100.9000  vali ndcg@5 0.7182  9s
+epoch 20: loss 100.8381  vali ndcg@5 0.7177  9s
+epoch 21: loss 100.7608  vali ndcg@5 0.7149  9s
+epoch 22: loss 100.6203  vali ndcg@5 0.7145  10s
+epoch 23: loss 100.5382  vali ndcg@5 0.7147  9s
+{
+  "dataset": "yahoo-set1",
+  "fold": 1,
+  "log1p": false,
+  "device": "cuda",
+  "epochs_run": 23,
+  "stopped_by": "patience",
+  "n_train_queries": 19944,
+  "n_train_queries_full": 19944,
+  "best_vali_ndcg5": 0.7285,
+  "load_sec": 148.5,
+  "train_sec": 210.9,
+  "epoch_sec": [
+    9.6,
+    8.9,
+    9.2,
+    8.8,
+    9.1,
+    9.4,
+    9.2,
+    9.2,
+    9.3,
+    9.0,
+    9.0,
+    8.9,
+    9.0,
+    9.4,
+    9.0,
+    9.2,
+    9.3,
+    9.1,
+    9.1,
+    9.4,
+    9.1,
+    9.5,
+    9.0
+  ],
+  "predict_ms_per_query": 0.3827,
+  "gpu_name": "Tesla T4",
+  "peak_gpu_mem_gb": 0.68,
+  "ndcg@1_one": 0.6973,
+  "ndcg@1_zero": 0.6618,
+  "ndcg@1_skip": 0.6862,
+  "ndcg@5_one": 0.7328,
+  "ndcg@5_zero": 0.6973,
+  "ndcg@5_skip": 0.7229,
+  "ndcg@10_one": 0.779,
+  "ndcg@10_zero": 0.7435,
+  "ndcg@10_skip": 0.7709
+}

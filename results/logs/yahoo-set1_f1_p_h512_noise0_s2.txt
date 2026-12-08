@@ -1,0 +1,72 @@
+yahoo-set1 f1 on cuda: 19944 train q, load 5s, log1p off, noise 0.0, attention on
+epoch 1: loss 102.7391  vali ndcg@5 0.7141  10s
+epoch 2: loss 102.1261  vali ndcg@5 0.7186  10s
+epoch 3: loss 102.0431  vali ndcg@5 0.7229  9s
+epoch 4: loss 101.9639  vali ndcg@5 0.7247  10s
+epoch 5: loss 101.8484  vali ndcg@5 0.7269  10s
+epoch 6: loss 101.7811  vali ndcg@5 0.7256  9s
+epoch 7: loss 101.7676  vali ndcg@5 0.7213  9s
+epoch 8: loss 101.7170  vali ndcg@5 0.7266  9s
+epoch 9: loss 101.6265  vali ndcg@5 0.7276  9s
+epoch 10: loss 101.5567  vali ndcg@5 0.7259  9s
+epoch 11: loss 101.5296  vali ndcg@5 0.7263  9s
+epoch 12: loss 101.4437  vali ndcg@5 0.7278  9s
+epoch 13: loss 101.3581  vali ndcg@5 0.7230  10s
+epoch 14: loss 101.3190  vali ndcg@5 0.7219  9s
+epoch 15: loss 101.2450  vali ndcg@5 0.7270  9s
+epoch 16: loss 101.1572  vali ndcg@5 0.7205  10s
+epoch 17: loss 101.0862  vali ndcg@5 0.7189  9s
+epoch 18: loss 101.0229  vali ndcg@5 0.7231  9s
+epoch 19: loss 100.9380  vali ndcg@5 0.7237  9s
+epoch 20: loss 100.8485  vali ndcg@5 0.7182  9s
+epoch 21: loss 100.7092  vali ndcg@5 0.7226  9s
+epoch 22: loss 100.6188  vali ndcg@5 0.7208  9s
+{
+  "dataset": "yahoo-set1",
+  "fold": 1,
+  "log1p": false,
+  "device": "cuda",
+  "epochs_run": 22,
+  "stopped_by": "patience",
+  "n_train_queries": 19944,
+  "n_train_queries_full": 19944,
+  "best_vali_ndcg5": 0.7278,
+  "load_sec": 5.0,
+  "train_sec": 207.2,
+  "epoch_sec": [
+    10.5,
+    9.7,
+    9.4,
+    9.6,
+    9.7,
+    9.4,
+    9.2,
+    9.4,
+    9.2,
+    9.3,
+    9.3,
+    9.3,
+    9.7,
+    9.1,
+    9.3,
+    9.5,
+    9.1,
+    9.2,
+    9.4,
+    9.1,
+    9.3,
+    9.4
+  ],
+  "predict_ms_per_query": 0.4038,
+  "gpu_name": "Tesla T4",
+  "peak_gpu_mem_gb": 0.68,
+  "ndcg@1_one": 0.6956,
+  "ndcg@1_zero": 0.6601,
+  "ndcg@1_skip": 0.6844,
+  "ndcg@5_one": 0.7335,
+  "ndcg@5_zero": 0.698,
+  "ndcg@5_skip": 0.7237,
+  "ndcg@10_one": 0.779,
+  "ndcg@10_zero": 0.7435,
+  "ndcg@10_skip": 0.7709
+}
