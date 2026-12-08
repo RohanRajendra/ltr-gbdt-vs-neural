@@ -97,6 +97,8 @@ def predict(model, lists):
     return np.concatenate(out)
 
 
+print(f"loading {a.dataset} (first load parses the text files: ~5 min for WEB30K, "
+      "~30 min for full Istella; then it uses the .npz cache)", flush=True)
 t0 = time.time()
 tr, va, te = (load_split(a.dataset, s, a.fold) for s in ("train", "vali", "test"))
 if a.max_queries:

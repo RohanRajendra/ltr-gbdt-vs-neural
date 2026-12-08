@@ -130,7 +130,9 @@ def load_split(name: str, split: str, fold: int = 1, use_cache: bool = True) -> 
     s = Split(X, y.astype(np.float32), qid.astype(np.int64), _groups(qid))
     if use_cache:
         CACHE.mkdir(parents=True, exist_ok=True)
-        np.savez(cache, X=s.X, y=s.y, qid=s.qid, group=s.group)
+        tmp = cache.with_name(cache.stem + ".tmp.npz")  # write then rename: an interrupted
+        np.savez(tmp, X=s.X, y=s.y, qid=s.qid, group=s.group)  # run leaves no broken cache
+        os.replace(tmp, cache)
     return s
 
 
