@@ -18,8 +18,12 @@ Times are EST. Code version = the `CODE_VERSION` line printed at the top of each
 | Session | Suite | Started | Finished | Used? |
 |---|---|---|---|---|
 | A | `dasalc_web30k` | Dec 7, ~23:45 | Dec 8, ~01:41 | yes (T4) |
-| B | `dasalc_yahoo_istellas` | | | |
-| D | `dasalc_istella` (High-RAM) | | | |
+| B | `dasalc_yahoo_istellas` | | | stopped twice (shared runtime); superseded by E2/E3 |
+| D | `dasalc_istella` | Dec 8, ~02:10 | Dec 8, ~03:34 | yes (L4); all 6 runs hit or nearly hit the 30-epoch cap |
+| E1 | `dasalc_long_web30k` (L4) | | | |
+| E2 | `dasalc_long_yahoo` (L4) | | | |
+| E3 | `dasalc_long_istella_s` (L4) | | | |
+| E4 | `dasalc_long_istella` (L4) | | | |
 | C | `dasalc_trainfrac_web30k` | Dec 8, ~01:45 | Dec 8, ~02:00 | yes (T4); used A's noise-0 config |
 
 ## Laptop (M4)

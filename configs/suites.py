@@ -80,6 +80,25 @@ def dasalc_winner_frac(frac: float):
     return resolve
 
 
+def dasalc_long(dataset: str, seed: int, noise0: bool, hidden: int = 512):
+    """Longer training (added Dec 8 after sessions A and D hit their epoch caps with vali still
+    rising). Noise 0 converges fast: 100 epochs, patience 10. Noise 1.5 learns slowly and its vali
+    is noisy: 200 epochs, patience 30. 75 min cap per run either way."""
+    args = dasalc(dataset, 100 if noise0 else 200, seed=seed, budget_min=75,
+                  extra=NOISE0 if noise0 else ())
+    args = with_opt(args, "--hidden", hidden)
+    return args if noise0 else with_opt(args, "--patience", 30)
+
+
+def long_suite(dataset: str, big: bool = False):
+    """Noise 0 x 3 seeds first (cheap), then noise 1.5 x 3 seeds; optionally hidden 1024."""
+    runs = [(f"_long_h512{'_noise0' if n0 else ''}_s{s}", "run_dasalc.py", dasalc_long(dataset, s, n0))
+            for n0 in (True, False) for s in (0, 1, 2)]
+    if big:
+        runs.append(("_long_h1024_s0", "run_dasalc.py", dasalc_long(dataset, 0, False, hidden=1024)))
+    return runs
+
+
 SUITES: dict[str, list] = {
     # Laptop, CPU. Each: 3 leaves x 4 learning rates, 1000 trees scored at 300/500/1000.
     "lgbm_grid_web30k": lgbm_grid("MSLR-WEB30K"),
@@ -121,6 +140,11 @@ SUITES: dict[str, list] = {
     "dasalc_small": [(f"_p_h512{n}_s0", "run_dasalc.py", dasalc(d, 60, budget_min=60,
                                                                 extra=NOISE0 if n else ()))
                      for n in ("_noise0", "") for d in ("MQ2007", "MQ2008", "MSLR-WEB10K")],
+    # Longer training, one suite per dataset (Colab L4, one notebook each).
+    "dasalc_long_web30k": long_suite("MSLR-WEB30K", big=True),
+    "dasalc_long_yahoo": long_suite("yahoo-set1"),
+    "dasalc_long_istella_s": long_suite("istella-s"),
+    "dasalc_long_istella": long_suite("istella"),
 }
 
 POST = {name: ["keep_best_model"] for name in SUITES if name.startswith("lgbm_grid") or
@@ -134,4 +158,6 @@ DATA = {
     "dasalc_web30k": ["MSLR-WEB30K"], "dasalc_yahoo_istellas": ["yahoo-set1", "istella-s"],
     "dasalc_istella": ["istella"], "dasalc_trainfrac_web30k": ["MSLR-WEB30K"],
     "dasalc_small": ["MQ2007", "MQ2008", "MSLR-WEB10K"],
+    "dasalc_long_web30k": ["MSLR-WEB30K"], "dasalc_long_yahoo": ["yahoo-set1"],
+    "dasalc_long_istella_s": ["istella-s"], "dasalc_long_istella": ["istella"],
 }
