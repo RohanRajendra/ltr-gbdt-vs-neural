@@ -80,3 +80,28 @@ def test_log1p_switch():
     X = np.array([[np.nan, 3.0, -1.0]])
     assert np.allclose(log1p_transform(X, False), [[0.0, 3.0, -1.0]])
     assert np.allclose(log1p_transform(X, True), [[0.0, np.log(4.0), -np.log(2.0)]])
+
+
+def test_out_dropout_only_before_output_layer():
+    x = torch.randn(2, 6, F_IN)
+    mask = torch.ones(2, 6, dtype=torch.bool)
+    m = _model(noise_std=0.0, out_dropout=0.4)
+    drops = [n for n, mod in m.named_modules() if isinstance(mod, torch.nn.Dropout)]
+    assert drops == ["out_drop"]  # the tower has no dropout
+    m.train()
+    with torch.no_grad():
+        assert not torch.allclose(m(x, mask), m(x, mask))  # dropout active in training
+    m.eval()
+    with torch.no_grad():
+        assert torch.allclose(m(x, mask), m(x, mask))  # and off at eval time
+    m0 = _model(noise_std=0.0)
+    m0.train()
+    with torch.no_grad():
+        assert torch.allclose(m0(x, mask), m0(x, mask))  # out_dropout 0: deterministic
+
+
+def test_log1p_inplace_matches():
+    X = np.array([[np.nan, 3.0, -1.0], [np.inf, 0.5, 2.0]], np.float32)
+    want = log1p_transform(X.copy(), True)
+    got = log1p_transform(X, True, inplace=True)
+    assert got is X and np.allclose(got, want)
