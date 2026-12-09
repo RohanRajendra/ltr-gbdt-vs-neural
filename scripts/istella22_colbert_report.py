@@ -58,8 +58,15 @@ def main():
     seed_std5 = defaultdict(list)                    # set -> per-fold std over seeds of NDCG@5
     sel_rows = []
     trees, train_s = defaultdict(list), defaultdict(float)
-    for r in runs:
+    inner = [json.loads(p.read_text()) for p in sorted((a.dir / "inner").glob("*.json"))] if (a.dir / "inner").exists() else []
+    inner_s = defaultdict(float)
+    for r in inner:
+        inner_s[(r["set"], r["fold"], r["leaves"], r["lr"])] += r["train_s"]
         train_s[r["set"]] += r["train_s"]
+    first_seed = min(r["seed"] for r in runs)
+    for r in runs:  # nested: the seed-0 final's train_s includes that config's inner runs; count them once
+        train_s[r["set"]] += r["train_s"] - (inner_s[(r["set"], r["fold"], r["leaves"], r["lr"])]
+                                             if inner and r["seed"] == first_seed else 0)
     for s in sets:
         for k in folds:
             c = chosen[(s, k)]
@@ -186,7 +193,24 @@ def main():
                          f"{pct(np.mean([r['test_ndcg@5'] for r in rs])):.2f} | "
                          f"{int(np.median([r['best_iter'] for r in rs]))} | {sum(r['hit_cap'] for r in rs)} | "
                          f"{','.join(map(str, ch)) or '-'} |")
+    if lines[-1].startswith("|---"):
+        lines.append("| (no config has a seed-0 test run in every fold: final models were fit only for the chosen "
+                     "configs) |  |  |  |  |  |  |  |")
     lines.append("")
+    if inner:
+        lines += ["## Inner-validation NDCG@5 of every config (nested CV), mean over test folds", "",
+                  "Each test fold's score is the mean over its 4 inner validation folds; this is what the choice "
+                  "was based on.", "", "| features | leaves | lr | inner NDCG@5 | trees (median) | chosen in folds |",
+                  "|---|---|---|---|---|---|"]
+        for s in sets:
+            for l, lr in sorted({(r["leaves"], r["lr"]) for r in inner if r["set"] == s}):
+                per_fold = [np.mean([r["vali_ndcg5"] for r in inner if r["set"] == s and r["fold"] == k
+                                     and r["leaves"] == l and r["lr"] == lr]) for k in folds]
+                ch = [k for k in folds if (chosen[(s, k)]["leaves"], chosen[(s, k)]["lr"]) == (l, lr)]
+                tr = [r["best_iter"] for r in inner if r["set"] == s and r["leaves"] == l and r["lr"] == lr]
+                lines.append(f"| {s} | {l} | {lr} | {pct(np.mean(per_fold)):.2f} | {int(np.median(tr))} | "
+                             f"{','.join(map(str, ch)) or '-'} |")
+        lines.append("")
 
     # ---- feature importance in the combined model
     if "both" in sets:
@@ -211,8 +235,9 @@ def main():
                   ", ".join(f"{names[i]} ({pct(G[i]):.1f}%)" for i in order[:10]), ""]
 
     # ---- runtime
-    lines += ["## Runtime", "", "Total LightGBM training time on the laptop, all grid configs and seeds: " +
-              ", ".join(f"{s} {train_s[s] / 60:.0f} min" for s in sets) + f" ({len(runs)} runs).", ""]
+    lines += ["## Runtime", "", "Total LightGBM training time, all runs (inner validation runs included): " +
+              ", ".join(f"{s} {train_s[s] / 60:.0f} min" for s in sets) +
+              f" ({len(inner) + len(runs)} runs). Wall-clock time on a shared laptop; not a controlled benchmark.", ""]
 
     (a.dir / "summary.md").write_text("\n".join(lines))
     with open(a.dir / "summary.csv", "w", newline="") as f:

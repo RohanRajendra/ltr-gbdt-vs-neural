@@ -4,7 +4,8 @@ Writes dist/kaggle_istella22_colbert/:
   dataset/    private Kaggle dataset "istella22-colbert-cv": parsed test.svm cache, ColBERT features,
               rows file, official folds, and the code. Data files get a .bin suffix so Kaggle does
               not unpack them on upload.
-  kernels/    11 CPU jobs: base and both for each test fold (10), colbert for all folds (1).
+  kernels/    10 CPU jobs in two rounds of 5 (Kaggle runs at most 5 batch CPU sessions at once):
+              round 1 "base" per test fold, round 2 "both,colbert" per test fold.
               Each stops starting runs after 11 h (Kaggle's limit is 12 h) and exits 0 so the
               outputs are kept.
 
@@ -90,9 +91,9 @@ def main():
         os.link(src, ds / name) if src.stat().st_size > 1 << 24 else shutil.copy(src, ds / name)
     (ds / "dataset-metadata.json").write_text(json.dumps(
         {"title": DATASET, "id": f"{USER}/{DATASET}", "licenses": [{"name": "other"}]}))
-    jobs = [(str(k), s) for k in range(1, 6) for s in ("base", "both")] + [("1,2,3,4,5", "colbert")]
+    jobs = [(str(k), s) for s in ("base", "both,colbert") for k in range(1, 6)]
     for folds, s in jobs:
-        slug = f"istella22-nested-{s}-f{folds.replace(',', '')}"
+        slug = f"istella22-nested-{s.replace(',', '-')}-f{folds}"
         d = OUT / "kernels" / slug
         d.mkdir(parents=True)
         (d / "run.py").write_text(RUN_PY.format(folds=folds, sets=s, dataset=DATASET))

@@ -93,4 +93,4 @@ Top 10 features overall: maxsim (38.6%), max_max (7.8%), f4 (5.9%), f196 (4.1%),
 
 ## Runtime
 
-Total LightGBM training time on the laptop, all grid configs and seeds: base 114 min, colbert 41 min, both 62 min (224 runs).
+Total LightGBM training time, all runs (inner validation runs included): base 114 min, colbert 41 min, both 62 min (224 runs). Wall-clock time on a shared laptop; not a controlled benchmark.
