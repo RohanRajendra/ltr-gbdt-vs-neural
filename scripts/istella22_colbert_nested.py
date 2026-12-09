@@ -43,6 +43,8 @@ def main():
     ap.add_argument("--max-trees", type=int, default=3000)
     ap.add_argument("--early-stop", type=int, default=100)
     ap.add_argument("--no-final-all-configs", action="store_true")
+    ap.add_argument("--deadline-h", type=float, default=None,
+                    help="start no new run after this many hours, then exit 0 (Kaggle's 12 h session limit)")
     ap.add_argument("--smoke", action="store_true")
     a = ap.parse_args()
     if a.smoke:
@@ -56,6 +58,13 @@ def main():
         (a.out / d).mkdir(parents=True, exist_ok=True)
 
     t0 = time.time()
+
+    def out_of_time():
+        if a.deadline_h and time.time() - t0 > a.deadline_h * 3600:
+            print(f"\nDEADLINE: {a.deadline_h} h reached, stopping; rerun to resume", flush=True)
+            return True
+        return False
+
     te, F = load_data(a.features, a.rows)
     starts = np.r_[0, np.cumsum(te.group)[:-1]]
     q_in_order = te.qid[starts]
@@ -99,6 +108,8 @@ def main():
                 Xv, yv, gv = part(fold_q == j, s)
                 dva = lgb.Dataset(Xv, yv, group=gv, reference=dfit)
                 for leaves, lr, p, path in todo:
+                    if out_of_time():
+                        return
                     t = time.time()
                     m = lgb.train(p, dfit, num_boost_round=a.max_trees, valid_sets=[dva], valid_names=["vali"],
                                   callbacks=[lgb.early_stopping(a.early_stop, first_metric_only=True, verbose=False)])
@@ -132,6 +143,8 @@ def main():
                     r = json.loads(path.read_text())
                     assert r["params"] == p and r["best_iter"] == n_trees, f"{path} has other settings"
                     continue
+                if out_of_time():
+                    return
                 if dtr is None:
                     dtr = dataset(*part(fold_q != k, s), s)
                     Xte, yte, gte = part(test_q, s)
