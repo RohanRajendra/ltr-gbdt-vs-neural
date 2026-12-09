@@ -65,6 +65,8 @@
 
 \noindent\textbf{Gradient-Boosted vs.\ Neural Rankers, and Embeddings as Tree Features}
 
+\noindent Paper replicated: Qin et al.\ 2021 \citep{qin2021neural}, \emph{Are Neural Rankers still Outperformed by Gradient Boosted Decision Trees?} (ICLR 2021)
+
 \small
 
 % ===============================================================
@@ -207,7 +209,7 @@ The paper's main claim is correct: a well-configured neural ranker can match Lam
 \end{itemize}
 
 \par\smallskip\noindent\begin{minipage}{\linewidth}
-{\color{DarkBlue}\textbf{The paper.}}\par\vspace{2pt}
+{\color{DarkBlue}\textbf{The paper: Qin et al.\ 2021 \citep{qin2021neural}, \emph{Are Neural Rankers still Outperformed by Gradient Boosted Decision Trees?}}}\par\vspace{2pt}
 {\footnotesize
 \begin{tabularx}{\linewidth}{@{}LLL@{}}
 \toprule
@@ -235,17 +237,15 @@ The paper's main claim is correct: a well-configured neural ranker can match Lam
 \end{itemize}
 
 \head{Main comparison papers.}
-Two tables: the first covers my work, the paper and the four papers that compare trees and neural models; the second covers the method and dataset papers I built on (Table~\ref{tab:foundations}, Appendix~\ref{app:related}). The last column links each paper to my results.
+Two tables: the first covers the four papers that compare trees and neural models; the second covers the method and dataset papers I built on (Table~\ref{tab:foundations}, Appendix~\ref{app:related}). The last column links each paper to my results.
 
 \begin{table}[h]
 \centering\scriptsize
-\caption{My work, the paper, and the four papers that compare trees and neural models.}\label{tab:review}
+\caption{The four papers that compare trees and neural models.}\label{tab:review}
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.17\linewidth}LLLL@{}}
 \toprule
 \textbf{Work} & \textbf{Positives} & \textbf{Negatives} & \textbf{Neutral} & \textbf{Link to my results} \\
 \midrule
-\textbf{My work} & Trees match the paper exactly; fair tuning with seeds and significance tests; went beyond averages (per query, blend, speed, list length) & Neural below the paper; narrower neural tuning; small datasets got one run; noise technique lowered accuracy & My own Istella validation split; full-list training closed half the long-list gap & n/a \\
-\textbf{Qin et al.\ 2021} \citep{qin2021neural}, \emph{Are Neural Rankers still Outperformed by Gradient Boosted Decision Trees?} (the paper) & Exposed weak tree baselines in earlier work; tree numbers reproduce; ideas are simple & Neural results hard to reproduce; uneven ensemble comparison; only averages reported & Only 3 datasets; models scored by different software & I confirm the tree numbers; the neural model ties the trees only on WEB30K, with averaging \\
 \textbf{Dato et al.\ 2022} \citep{dato2022istella22}, \emph{The Istella22 Dataset: Bridging Traditional and Neural Learning to Rank Evaluation} & A dataset with both features and raw text, so both model types can be compared fairly & Neural rerankers lag behind tree models & Releases 8.4M web documents with text and 220 features per query--document pair; tests neural scores as extra LambdaMART features & Same direction as mine: trees win, but neural signals add value, much like my blend \\
 \textbf{Lyzhin et al.\ 2023} \citep{lyzhin2023tricks}, \emph{Which Tricks Are Important for Learning to Rank?} & Careful unified study of tree ranking methods; finds a better one (YetiRank) & Trees only, no neural comparison & Compares LambdaMART, YetiRank and StochasticRank in one setup, and asks whether to optimize a smoothed ranking loss directly or a convex surrogate & Supports ``strong trees are the right baseline''; a stronger tree would widen my gap \\
 \textbf{McElfresh et al.\ 2023} \citep{mcelfresh2023neural}, \emph{When Do Neural Nets Outperform Boosted Trees on Tabular Data?} & Largest tabular comparison to date; finds trees handle skewed, heavy-tailed features better & General tabular tasks, not ranking & Compares 19 algorithms on 176 datasets; the gap is often negligible, and light tuning of the trees can matter more than the choice of model family & Fits my biggest gap being on Istella, the dataset with heavily skewed raw features \\
