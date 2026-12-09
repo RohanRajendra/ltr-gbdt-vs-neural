@@ -268,6 +268,35 @@ Two tables: the first covers the four papers that compare trees and neural model
 \begin{center}{\color{DarkBlue}\large\bfseries Appendix}\end{center}
 \vspace{-8pt}
 
+% Extension: kept in the appendix for now.
+\section{ColBERTv2 relevance scores as LambdaMART features on Istella22}\label{app:colbert}
+% Numbers: results/istella22_colbert_nested/summary.md (nested CV, laptop run).
+\noindent\textbf{Idea.} Istella22 \citep{dato2022istella22} is the only dataset here that includes the raw query and document text, so a text-based neural model and a feature-based tree model can work on the same query--document pairs. LambdaMART splits on one feature at a time and cannot use a dense embedding directly, so I turned ColBERTv2's \citep{santhanam2022colbertv2} token-level matching into five numbers per pair and gave them to LambdaMART as extra features.
+
+\noindent\textbf{Features.} Each document is its title plus the first 180 words of its text. ColBERTv2 encodes the query as 32 token embeddings and the document as one embedding per token; for each query token I take its highest cosine similarity to any document token. From these: \emph{maxsim} (the standard ColBERT score, the sum over all 32 query tokens), \emph{mean\_max} and \emph{max\_max} (the mean and the maximum over the query's real tokens), \emph{coverage} (the share of real query tokens whose best similarity exceeds 0.5), and \emph{doc\_empty} (the document has no text).
+
+\noindent\textbf{Protocol.} ColBERT scores only the 2,198 test queries (1.5M query--document pairs), so LambdaMART is trained and tested on the official 5-fold split of these queries. I use nested cross-validation: for each test fold, every setting (6 leaf counts from 7 to 1000, learning rate 0.05 or 0.1) is trained on 3 of the 4 remaining folds and validated on the fourth, in all 4 rotations; the setting with the best mean validation NDCG@5 is refit on all 4 folds. Three seeds; NDCG is averaged over seeds.
+
+\begin{table}[h]
+\centering\footnotesize
+\caption{Istella22 test NDCG ($\times 100$), mean over the 5 test folds.}\label{tab:colbert}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Features} & \textbf{Count} & \textbf{NDCG@1} & \textbf{NDCG@5} & \textbf{NDCG@10} \\
+\midrule
+Istella22 features only & 220 & 60.08 & 72.56 & 76.56 \\
+ColBERT features only & 5 & 33.76 & 45.26 & 50.18 \\
+ColBERT maxsim alone (no training) & 1 & 34.30 & 45.11 & 49.72 \\
+Both & 225 & \textbf{60.84} & \textbf{73.52} & \textbf{77.40} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Results.} Adding the five ColBERT features to the 220 production features raises NDCG@5 by 0.97 points (95\% CI 0.52--1.42; paired $t$-test over queries, $p = 2.4\times10^{-5}$). It is better on 958 queries and worse on 784, and higher in all 5 folds. On their own the ColBERT features are much weaker (45.26), no better than the untrained maxsim score, yet in the combined model they account for 50.8\% of the total split gain, with maxsim the most-used feature (41.3\%). This matches \citet{dato2022istella22}: neural text scores rank poorly alone but are strong signals for a tree model.
+
+\noindent\textbf{Limitation.} The ColBERTv2 checkpoint was trained on English (MS MARCO), while Istella22 is Italian, so these features likely understate what a multilingual model would give.
+
+
 % 3--5 related works; compared in the Conclusion's table.
 \section{Related work}\label{app:related}
 \citet{lyzhin2023tricks} compare tree-based ranking methods in one setup and build an improved YetiRank that outperforms LambdaMART, showing that the tree baseline is not fixed. More broadly on tabular data, \citet{shwartzziv2022tabular} find that recent deep models lose to XGBoost, even on the datasets used in the papers that introduced them, and require heavier tuning. Across 176 datasets, \citet{mcelfresh2023neural} find that the gap between neural nets and trees is often small, and that trees do better on skewed, heavy-tailed features, the exact issue log1p targets. Finally, \citet{dato2022istella22} introduce Istella22, which pairs raw text with tabular features, and find that neural ranker scores make strong LambdaMART features, the basis of my extension.
@@ -290,22 +319,45 @@ Two tables: the first covers the four papers that compare trees and neural model
 \end{tabularx}
 \end{table}
 
-% Lambda gradients, DASALC architecture details.
-\section{Derivations and model details}\label{app:math}
+% NDCG, lambdas, DASALC loss and architecture; training settings and the LightGBM grid.
+\section{Derivations, model details and settings}\label{app:math}
+% Sources: src/ltr/metrics.py, src/ltr/dasalc.py, scripts/run_lgbm.py, scripts/run_dasalc.py, configs/suites.py.
+\noindent\textbf{NDCG@$k$.} For a query with labels $y$ and a ranking $\pi$ by predicted score,
+\[
+\mathrm{DCG}@k=\sum_{r=1}^{k}\frac{2^{y_{\pi(r)}}-1}{\log_2(r+1)},\qquad \mathrm{NDCG}@k=\frac{\mathrm{DCG}@k}{\mathrm{IDCG}@k},
+\]
+where IDCG@$k$ is the DCG of the ideal ordering. A query with no relevant document has IDCG $=0$, so its NDCG is undefined: LightGBM scores it as 1 by default, TF-Ranking as 0, and I leave it out.
 
-% Checkpoint-style comparison with the paper.
-\section{Initial comparison with the paper}
+\noindent\textbf{LambdaMART's lambdas.} For a pair $i,j$ with $y_i>y_j$ and current scores $s_i,s_j$, let $\rho_{ij}=1/(1+e^{\,s_i-s_j})$ be the RankNet probability that the pair is ordered wrongly. Swapping the two documents changes NDCG by
+\[
+|\Delta\mathrm{NDCG}_{ij}|=\frac{|G_i-G_j|\,|D(r_i)-D(r_j)|}{\mathrm{IDCG}},\qquad G=2^{y}-1,\quad D(r)=\frac{1}{\log_2(1+r)}.
+\]
+Document $i$ gets gradient $-\rho_{ij}|\Delta\mathrm{NDCG}_{ij}|$ and $j$ gets $+\rho_{ij}|\Delta\mathrm{NDCG}_{ij}|$, summed over pairs; the Hessian is $\rho_{ij}(1-\rho_{ij})|\Delta\mathrm{NDCG}_{ij}|$. Each new tree fits these, and each leaf takes the Newton step $-\sum g/\sum h$. LightGBM also divides each pair's weight by $0.01+|s_i-s_j|$, uses only pairs with at least one document in the current top 20, and rescales each query's gradients. Appendix~\ref{app:checks} checks these against LightGBM by hand.
+
+\noindent\textbf{DASALC.} For one query's list: (1)~$x\leftarrow\mathrm{sign}(x)\ln(1+|x|)$ (skipped on Yahoo, whose features are already normalized), then batch normalization; (2)~during training only, add $\mathcal{N}(0,\sigma^2)$ to every element; (3)~document tower: $3\times$[fully connected $\to$ ReLU $\to$ batch norm], 512 units, giving $h(x_i)$; (4)~list context: 4 multi-head self-attention layers (2 heads of size 100, each followed by layer norm), giving $a_i$; (5)~latent cross $(1+Wa_i)\odot h(x_i)$; (6)~score $s_i=\mathrm{FC}(\mathrm{ReLU}(\cdot))$, with dropout 0.4 before this last layer only. The loss is the softmax cross-entropy on the raw labels, $\ell=-\sum_i y_i\log\bigl(e^{s_i}/\sum_j e^{s_j}\bigr)$, averaged over queries with at least one relevant document.
+
+\noindent\textbf{Settings.} \emph{Neural model:} Adam with learning rate 0.001, batches of 128 queries, each training list randomly cut to 200 documents; training stops when validation NDCG@5 has not improved for 10 epochs (30 for $\sigma{=}1.5$), and the best validation checkpoint is kept. Epoch limits were 40--60 for the first runs, then 100 ($\sigma{=}0$) or 200 ($\sigma{=}1.5$). \emph{LightGBM:} the paper's grid, with 200, 500 or 1000 leaves and learning rate 0.01, 0.05, 0.1 or 0.5, each forest scored at 300, 500 and 1000 trees; the winner is chosen by validation NDCG@5. Other settings: at least 50 documents per leaf, and 90\% of features and of documents sampled per tree. Full Istella and Istella-S used only learning rates 0.05 and 0.1, to save time; MQ2007 and MQ2008 used 31 leaves with early stopping.
+
+\noindent\textbf{Code.} \texttt{src/ltr/} holds data loading (\texttt{data.py}, LETOR files cached as arrays), the model (\texttt{dasalc.py}) and the metric (\texttt{metrics.py}). \texttt{scripts/} runs each model (\texttt{run\_lgbm.py}, \texttt{run\_dasalc.py}), runs whole experiment suites on any machine (\texttt{run\_suite.py}, defined in \texttt{configs/suites.py}), and builds every final table, plus \texttt{facts.md}, from the stored results (\texttt{analyze.py}).
+
 
 % Hand check of lambdas, our NDCG vs LightGBM's, the bug found and fixed.
-\section{Correctness checks}
+\section{Correctness checks}\label{app:checks}
+% Sources: results/hand_check_mq2008.json (scripts/hand_check_lambdas.py), tests/, results/dasalc/MSLR-WEB10K_f1_dasalc_{prefix_bug,fix}.json, results/final/latency.md.
+\noindent\textbf{Hand check of LambdaMART.} I worked through one MQ2008 query by hand (query 10686: 7 documents, labels 2, 0, 0, 0, 0, 2, 1, fixed starting scores). (1)~For all 14 pairs with different labels, the shortcut $|\Delta\mathrm{NDCG}_{ij}|$ from Appendix~\ref{app:math} equals the change from actually swapping the two documents and recomputing NDCG, to within $2\times10^{-16}$. (2)~I computed the gradients and Hessians by hand, following LightGBM's rules, and turned them into each leaf's Newton step. One LightGBM tree, trained with learning rate 1 and the document's position as its only feature (so each leaf holds one or two documents), gives the same leaf values to within $5\times10^{-5}$, and to within $3\times10^{-7}$ when my calculation uses LightGBM's lookup-table sigmoid.
 
-% Implementation and design decisions.
-\section{Implementation details}
+\noindent\textbf{The metric.} My NDCG code reproduces a hand-worked three-document example and matches LightGBM's built-in NDCG@1, @5 and @10 on the MQ2008 test set to within $10^{-6}$ (scoring empty queries as 1, LightGBM's rule).
 
-% Extension: kept in the appendix for now.
-\section{ColBERTv2 relevance scores as LambdaMART features on Istella22}\label{app:colbert}
+\noindent\textbf{The neural model.} Ten unit tests check that the loss equals the paper's formula and skips queries with no relevant document; that reordering the input list reorders the scores the same way (the paper's Proposition~1); that padding a list does not change its scores; that gradients stay finite with padding; that dropout acts only before the output layer and only in training; that the plain-network variant has no attention; and that the log1p transform is correct.
+
+\noindent My first version applied self-attention to the hidden layer's output instead of the normalized inputs, as the paper specifies. Fixing this raised WEB10K test NDCG@5 from 39.12 to 42.12 ($\sigma{=}1.5$, one run each). I then matched the paper more closely: the loss weighting, a ReLU before the output layer, the fully connected $\to$ ReLU $\to$ batch norm order without dropout, and attention without an extra input projection or feed-forward sublayer.
+
+\noindent\textbf{Stored scores.} Before the speed test, each timed model's test scores were recomputed and checked against its stored test NDCG@5 (50.04 for the trees, 48.91 for the neural model).
+
+
 
 % References, placed in the appendix to keep the main body short.
+\clearpage
 \bibliographystyle{plainnat}
 {\footnotesize\setlength{\bibsep}{1pt}\bibliography{refs}}
 
