@@ -46,6 +46,8 @@
 \usepackage{titlesec}
 \usepackage{tabularx}
 \usepackage{needspace}
+% A page holding only floats starts them at the top instead of centring them.
+\makeatletter\setlength{\@fptop}{0pt}\makeatother
 % Contents: group lines (The Essentials, Appendix, References) in blue; sections indented, with dot leaders.
 \usepackage{tocloft}
 \renewcommand{\cfttoctitlefont}{\color{DarkBlue}\Large\bfseries}
@@ -170,11 +172,17 @@ MQ2008$^\dagger$ & 65.75 & --- & 59.91 & --- & 63.81 & --- & --- \\
 \head{Findings not included in the paper.}
 % Numbers: results/final/list_size.md, per_query.md, main_table.md, latency.md.
 \begin{enumerate}
-\item \textbf{The neural model struggles on queries with many candidate documents.} It loses on long lists, but this can be improved. The paper reports only averages, so it does not show this. I traced the gap to a training shortcut: the model was only trained on lists cut to 200 documents. I tested this directly by retraining on full lists, and about half of the gap disappeared, so the cause is demonstrated rather than only observed. On WEB30K queries with more than 200 documents (634 of 6117), the neural ensemble trailed the trees by 3.31 NDCG@5 points; with full-list training the gap fell to 1.76 (a gain of 1.54, $p = 6\times10^{-5}$).
+\item \textbf{The neural model struggles on queries with many candidate documents.} It loses on long lists, but this can be improved. The paper reports only averages, so it does not show this. I traced the gap to a training shortcut: the model was only trained on lists cut to 200 documents. I tested this directly by retraining on full lists, and about half of the gap disappeared, so the cause is demonstrated rather than only observed. On WEB30K queries with more than 200 documents (634 of 6117), the neural ensemble trailed the trees by 3.31 NDCG@5 points; with full-list training the gap fell to 1.76 (a gain of 1.54, $p = 6\times10^{-5}$; Figure~\ref{fig:lists}b).
 \item \textbf{Trees and neural models can work together for improvements.} They get different queries right, so a simple 50/50 blend of their scores beats the trees alone on the four large datasets (not on the three small ones). The paper only averaged neural models with each other. The blend adds 1.08 (WEB30K), 0.22 (Yahoo), 0.13 (Istella) and 0.33 (Istella-S) NDCG@5 points over the trees, all with $p < 0.05$.
 \item \textbf{Adding input noise during training lowered accuracy.} The paper presents Gaussian noise as a way to train a large network without overfitting, but in my runs it hurt on almost every dataset. Comparing $\sigma{=}0$ with $\sigma{=}1.5$ in Table~\ref{tab:main} (ensembles where there are three runs), noise lowered test NDCG@5 on 6 of 7 datasets, by 1.3 (Yahoo) to 8.9 points (Istella); only MQ2008, a small dataset with one run, went up ($+3.9$).
 \item \textbf{The tuned tree model is about $30\times$ slower to score than the neural one}, which goes against the usual view that trees are the cheaper option. The chosen forest has 1000 trees with up to 1000 leaves each, and every document must pass through all of them, while the neural model has about 1M parameters and scores a whole list with a few matrix multiplications. On one CPU thread this is 56.84 vs.\ 1.76 ms per WEB30K query ($32.2\times$).
 \end{enumerate}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{../results/final/fig_lists_cost.pdf}
+\caption{WEB30K. (a) DASALC ($\sigma{=}0$ ensemble) minus LambdaMART test NDCG@5 by documents per query, with 95\% confidence intervals. (b) The same gap on the 634 queries with more than 200 documents, for DASALC trained on lists cut to 200 or on whole lists (3 runs each, otherwise identical). (c) Test NDCG@5 against single-thread CPU scoring time; the open marker is the tuned forest cut to its first 300 trees. Made by \texttt{scripts/report\_figures.py} from \texttt{results/final/}.}\label{fig:lists}
+\end{figure}
 
 
 % ---------------------------------------------------------------
@@ -183,12 +191,8 @@ MQ2008$^\dagger$ & 65.75 & --- & 59.91 & --- & 63.81 & --- & --- \\
 % Based on docs/RESULT_INTUITION.md ("Where each one shines"); numbers from results/final/.
 \begin{itemize}
 \item \textbf{The two models make different errors.} Depending on the dataset, the neural model wins on 30.5--45.3\% of individual test queries and ties on another 7--31\%. Because the errors differ, the 50/50 blend scores above both models on the four large datasets (WEB30K: 51.12, against 50.04 for the trees and 50.10 for the neural ensemble).
-\item \textbf{Trees win on long result lists} (queries with many candidate documents). On WEB30K, the neural ensemble is level with or ahead of the trees on the three quarters of queries with up to 151 documents ($+0.19$ to $+1.03$ points), but behind by 1.43 points on the longest quarter (152--908 documents).
-  \begin{itemize}
-  \item The neural model was only trained on lists cut to 200 documents, so it never saw a longer list whole during training.
-  \item Retraining it on full lists \textbf{closed about half} of the gap on queries with more than 200 documents ($-3.31$ to $-1.76$ points).
-  \end{itemize}
-\item \textbf{The neural model is far cheaper to run:} 1.76 ms per query against 56.84 ms for the trees, about 32 times faster. The tuned tree model is a large forest; cutting it to its first 300 trees makes it about 5 times faster (11.89 ms), but it is then both slower and less accurate than the neural model (48.39 vs.\ 48.91 NDCG@5).
+\item \textbf{Trees win on long result lists} (Figure~\ref{fig:lists}a). On WEB30K, the neural ensemble is level with or ahead of the trees on the three quarters of queries with up to 151 documents, but behind on the longest quarter (152--908 documents). It was only trained on lists cut to 200 documents, so it never saw a longer list whole; retraining it on full lists \textbf{closed about half} of the gap on queries with more than 200 documents (Figure~\ref{fig:lists}b).
+\item \textbf{The neural model is far cheaper to run} (Figure~\ref{fig:lists}c): about 32 times faster at scoring than the tuned tree model, a large forest. Cutting the forest to its first 300 trees makes it about 5 times faster, but it is then both slower and less accurate than the neural model.
 \item \textbf{Trees stay ahead at every training size.} On WEB30K with 10\%, 30\% and 100\% of the training queries, the trees score 45.52, 48.17 and 50.04, against 44.99, 46.92 and 48.91 for a single neural run.
 \end{itemize}
 
@@ -258,13 +262,6 @@ The paper's main claim is correct: a well-configured neural ranker can match Lam
 \bottomrule
 \end{tabularx}}
 \end{minipage}
-
-\noindent\textbf{Could improve}
-\begin{itemize}
-\item Release code and configurations, and report the spread across random seeds, so that a real gain can be told apart from seed-to-seed variation.
-\item Score both models with the same metric code. NDCG@5 for LambdaMART came from LightGBM, which by default gives a query with no relevant document a score of 1; for DASALC it came from TF-Ranking, which gives it 0. On WEB30K, where 3\% of test queries have no relevant document, this alone moves my LambdaMART's NDCG@5 from 51.54 to 48.54.
-\item Compare against a blend of trees and neural models, not only against averaged neural models, since the two families get different queries right.
-\end{itemize}
 
 \head{Main comparison papers.}
 Two tables: the first covers the four papers that compare trees and neural models; the second covers the method and dataset papers I built on (Table~\ref{tab:foundations}, Appendix~\ref{app:related}). The last column links each paper to my results.
