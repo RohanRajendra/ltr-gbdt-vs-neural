@@ -46,6 +46,20 @@
 \usepackage{titlesec}
 \usepackage{tabularx}
 \usepackage{needspace}
+% Contents: group lines (The Essentials, Appendix, References) in blue; sections indented, with dot leaders.
+\usepackage{tocloft}
+\renewcommand{\cfttoctitlefont}{\color{DarkBlue}\Large\bfseries}
+\setlength{\cftbeforetoctitleskip}{0pt}
+\setlength{\cftaftertoctitleskip}{8pt}
+\renewcommand{\cftpartfont}{\color{DarkBlue}\large\bfseries}
+\renewcommand{\cftpartpagefont}{\color{DarkBlue}\large\bfseries}
+\renewcommand{\cftpartleader}{\cftdotfill{\cftdotsep}}
+\setlength{\cftbeforepartskip}{10pt}
+\renewcommand{\cftsecfont}{\normalfont}
+\renewcommand{\cftsecpagefont}{\normalfont}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\setlength{\cftsecindent}{1.5em}
+\setlength{\cftbeforesecskip}{3pt}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
 \newcommand{\cb}{\textbullet~}
 \usepackage[font=footnotesize,labelfont=bf,skip=2pt]{caption}
@@ -58,19 +72,26 @@
 
 % Title page with contents; roman page number so the main body starts at page 1.
 \pagenumbering{roman}\thispagestyle{empty}
-{\large
-\begin{center}{CS6140: Machine Learning} --- Final Report\end{center}}
-\vspace{-6pt}
-\noindent Track 1: replicate and critique a recent paper \hfill Name: \yourname\ \ (Instructor: \instructor)
-
-\vspace{2pt}
-
-\noindent\textbf{Gradient-Boosted vs.\ Neural Rankers, and Embeddings as Tree Features}
-
-\noindent Paper replicated: Qin et al.\ 2021 \citep{qin2021neural}, \emph{Are Neural Rankers still Outperformed by Gradient Boosted Decision Trees?} (ICLR 2021)
-
-\vspace{12pt}
+\begin{center}
+\vspace*{0.6in}
+{\large CS6140: Machine Learning --- Final Report}\par
+\vspace{0.35in}
+{\color{DarkBlue}\rule{0.8\linewidth}{0.8pt}}\par\vspace{14pt}
+{\color{DarkBlue}\LARGE\bfseries Gradient-Boosted vs.\ Neural Rankers,\\[4pt] and Embeddings as Tree Features\par}
+\vspace{12pt}{\color{DarkBlue}\rule{0.8\linewidth}{0.8pt}}\par
+\vspace{0.25in}
+{\large Track 1: replicate and critique a recent paper}\par
+\vspace{8pt}
+Paper replicated: Qin et al.\ 2021 \citep{qin2021neural},\\ \emph{Are Neural Rankers still Outperformed by Gradient Boosted Decision Trees?} (ICLR 2021)\par
+\vspace{0.3in}
+{\large \yourname}\par\vspace{2pt}
+Instructor: \instructor\par
+\end{center}
+\vspace{0.4in}
+\begin{minipage}{\linewidth}
 \tableofcontents
+\end{minipage}
+\thispagestyle{empty}
 \clearpage
 \pagenumbering{arabic}
 
@@ -82,6 +103,7 @@
 % ===============================================================
 
 % ---------------------------------------------------------------
+\addcontentsline{toc}{part}{The Essentials}
 \section{Context and motivation}
 % DRAFT for Rohan to rewrite.
 Learning to rank (LTR) orders candidate documents for a search query so the most relevant ones appear first. Each query--document pair is represented by a vector of features (such as term matches, link counts, and page quality). On this type of data, gradient-boosted decision trees have led public benchmarks for over a decade, with LambdaMART as the standard baseline \citep{burges2010ranknet}. \citet{qin2021neural} argue that neural rankers fell behind due to poor setup rather than weaker modeling ability, and introduce DASALC, which they report matches LambdaMART. I test that claim by rebuilding both models, training them on the paper's datasets, comparing against the reported results, and analyzing where each model wins, why, and at what cost. As an extension, I add ColBERTv2 relevance scores as LambdaMART features on Istella22, the one dataset with raw text; they raise NDCG@5 from 72.56 to 73.52 (Appendix~\ref{app:colbert}).
@@ -272,7 +294,7 @@ Two tables: the first covers the four papers that compare trees and neural model
 \clearpage
 \appendix
 \begin{center}{\color{DarkBlue}\large\bfseries Appendix}\end{center}
-\addcontentsline{toc}{section}{Appendix}
+\addcontentsline{toc}{part}{Appendix}
 \vspace{-8pt}
 
 % Extension: kept in the appendix for now.
@@ -343,7 +365,7 @@ Document $i$ gets gradient $-\rho_{ij}|\Delta\mathrm{NDCG}_{ij}|$ and $j$ gets $
 
 \noindent\textbf{DASALC.} For one query's list: (1)~$x\leftarrow\mathrm{sign}(x)\ln(1+|x|)$ (skipped on Yahoo, whose features are already normalized), then batch normalization; (2)~during training only, add $\mathcal{N}(0,\sigma^2)$ to every element; (3)~document tower: $3\times$[fully connected $\to$ ReLU $\to$ batch norm], 512 units, giving $h(x_i)$; (4)~list context: 4 multi-head self-attention layers (2 heads of size 100, each followed by layer norm), giving $a_i$; (5)~latent cross $(1+Wa_i)\odot h(x_i)$; (6)~score $s_i=\mathrm{FC}(\mathrm{ReLU}(\cdot))$, with dropout 0.4 before this last layer only. The loss is the softmax cross-entropy on the raw labels, $\ell=-\sum_i y_i\log\bigl(e^{s_i}/\sum_j e^{s_j}\bigr)$, averaged over queries with at least one relevant document.
 
-\noindent\textbf{Settings.} \emph{Neural model:} Adam with learning rate 0.001, batches of 128 queries, each training list randomly cut to 200 documents; training stops when validation NDCG@5 has not improved for 10 epochs (30 for $\sigma{=}1.5$), and the best validation checkpoint is kept. Epoch limits were 40--60 for the first runs, then 100 ($\sigma{=}0$) or 200 ($\sigma{=}1.5$). \emph{LightGBM:} the paper's grid, with 200, 500 or 1000 leaves and learning rate 0.01, 0.05, 0.1 or 0.5, each forest scored at 300, 500 and 1000 trees; the winner is chosen by validation NDCG@5. Other settings: at least 50 documents per leaf, and 90\% of features and of documents sampled per tree. Full Istella and Istella-S used only learning rates 0.05 and 0.1, to save time; MQ2007 and MQ2008 used 31 leaves with early stopping.
+\noindent\textbf{Settings.} \emph{Neural model:} Adam with learning rate 0.001, batches of 128 queries, each training list randomly cut to 200 documents; training stops when validation NDCG@5 has not improved for 10 epochs, and the best validation checkpoint is kept. Epoch limits were 30--60 for the first runs; the longer runs allowed 100 epochs ($\sigma{=}0$) or 200 epochs with a patience of 30 ($\sigma{=}1.5$). \emph{LightGBM:} the paper's grid, with 200, 500 or 1000 leaves and learning rate 0.01, 0.05, 0.1 or 0.5, each forest scored at 300, 500 and 1000 trees; the winner is chosen by validation NDCG@5. Other settings: at least 50 documents per leaf, and 90\% of features and of documents sampled per tree. Full Istella and Istella-S used only learning rates 0.05 and 0.1, to save time; MQ2007 and MQ2008 used 31 leaves with early stopping.
 
 \noindent\textbf{Code.} \texttt{src/ltr/} holds data loading (\texttt{data.py}, LETOR files cached as arrays), the model (\texttt{dasalc.py}) and the metric (\texttt{metrics.py}). \texttt{scripts/} runs each model (\texttt{run\_lgbm.py}, \texttt{run\_dasalc.py}), runs whole experiment suites on any machine (\texttt{run\_suite.py}, defined in \texttt{configs/suites.py}), and builds every final table, plus \texttt{facts.md}, from the stored results (\texttt{analyze.py}).
 
@@ -351,7 +373,7 @@ Document $i$ gets gradient $-\rho_{ij}|\Delta\mathrm{NDCG}_{ij}|$ and $j$ gets $
 % Hand check of lambdas, our NDCG vs LightGBM's, the bug found and fixed.
 \section{Correctness checks}\label{app:checks}
 % Sources: results/hand_check_mq2008.json (scripts/hand_check_lambdas.py), tests/, results/dasalc/MSLR-WEB10K_f1_dasalc_{prefix_bug,fix}.json, results/final/latency.md.
-\noindent\textbf{Hand check of LambdaMART.} I worked through one MQ2008 query by hand (query 10686: 7 documents, labels 2, 0, 0, 0, 0, 2, 1, fixed starting scores). (1)~For all 14 pairs with different labels, the shortcut $|\Delta\mathrm{NDCG}_{ij}|$ from Appendix~\ref{app:math} equals the change from actually swapping the two documents and recomputing NDCG, to within $2\times10^{-16}$. (2)~I computed the gradients and Hessians by hand, following LightGBM's rules, and turned them into each leaf's Newton step. One LightGBM tree, trained with learning rate 1 and the document's position as its only feature (so each leaf holds one or two documents), gives the same leaf values to within $5\times10^{-5}$, and to within $3\times10^{-7}$ when my calculation uses LightGBM's lookup-table sigmoid.
+\noindent\textbf{Hand check of LambdaMART.} I worked through one MQ2008 query by hand (query 10686: 7 documents, labels 2, 0, 0, 0, 0, 2, 1, fixed starting scores). (1)~For all 14 pairs with different labels, the shortcut $|\Delta\mathrm{NDCG}_{ij}|$ from Appendix~\ref{app:math} equals the change from actually swapping the two documents and recomputing NDCG, to within $2\times10^{-16}$. (2)~I computed the gradients and Hessians by hand, following LightGBM's rules, and turned them into each leaf's Newton step. One LightGBM tree, trained with learning rate 1 and the document's position as its only feature (so each leaf holds one or two documents), gives the same leaf values to within $6\times10^{-5}$, and to within $3\times10^{-7}$ when my calculation uses LightGBM's lookup-table sigmoid.
 
 \noindent\textbf{The metric.} My NDCG code reproduces a hand-worked three-document example and matches LightGBM's built-in NDCG@1, @5 and @10 on the MQ2008 test set to within $10^{-6}$ (scoring empty queries as 1, LightGBM's rule).
 
@@ -365,7 +387,7 @@ Document $i$ gets gradient $-\rho_{ij}|\Delta\mathrm{NDCG}_{ij}|$ and $j$ gets $
 
 % References, placed in the appendix to keep the main body short.
 \clearpage
-\addcontentsline{toc}{section}{References}
+\addcontentsline{toc}{part}{References}
 \bibliographystyle{plainnat}
 {\footnotesize\setlength{\bibsep}{1pt}\bibliography{refs}}
 
