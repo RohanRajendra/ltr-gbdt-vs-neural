@@ -40,6 +40,7 @@ def main():
     ap.add_argument("--dir", type=Path, default=RESULTS / "istella22_colbert")
     ap.add_argument("--features", type=Path, default=ROOT / "dist/istella22_colbert/istella22_colbert_features.npy")
     ap.add_argument("--n-boot", type=int, default=10000)
+    ap.add_argument("--machine", default="a shared laptop", help="where the runs were trained, for the runtime note")
     a = ap.parse_args()
 
     runs = [json.loads(p.read_text()) for p in sorted((a.dir / "runs").glob("*.json"))]
@@ -237,7 +238,7 @@ def main():
     # ---- runtime
     lines += ["## Runtime", "", "Total LightGBM training time, all runs (inner validation runs included): " +
               ", ".join(f"{s} {train_s[s] / 60:.0f} min" for s in sets) +
-              f" ({len(inner) + len(runs)} runs). Wall-clock time on a shared laptop; not a controlled benchmark.", ""]
+              f" ({len(inner) + len(runs)} runs). Wall-clock time on {a.machine}; not a controlled benchmark.", ""]
 
     (a.dir / "summary.md").write_text("\n".join(lines))
     with open(a.dir / "summary.csv", "w", newline="") as f:
