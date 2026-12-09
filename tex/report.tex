@@ -175,6 +175,8 @@ The paper does not say how it scores queries with no relevant document. On WEB30
 % "Main comparison papers").
 The paper's main claim is correct: a well-configured neural ranker can match LambdaMART. In my runs it does so in its best setting and with averaging (WEB30K: 50.10 against 50.04), not on every dataset. Trees remain the safer choice for accuracy, and the neural model is a strong partner: it is cheaper to serve and improves results when blended with trees. Part of the neural model's weakness comes from a design choice that can be fixed (the 200-document cutoff), not from a fundamental limit.
 
+\noindent\textbf{The big picture:} my results agree with the wider literature. Strong trees remain the baseline to beat, and neural models help most when combined with them. Skewed features favour trees, and cost depends on model size and hardware, not on which family the model belongs to.
+
 \par\smallskip\noindent\begin{minipage}{\linewidth}
 {\color{DarkBlue}\textbf{My work.}}\par\vspace{2pt}
 {\footnotesize
@@ -254,7 +256,6 @@ Two tables: the first covers the four papers that compare trees and neural model
 \end{tabularx}
 \end{table}
 
-\noindent\textbf{The big picture:} my results agree with the wider literature. Strong trees remain the baseline to beat, and neural models help most when combined with them. Skewed features favour trees, and cost depends on model size and hardware, not on which family the model belongs to.
 
 
 % ---------------------------------------------------------------
