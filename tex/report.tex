@@ -72,13 +72,13 @@
 % ---------------------------------------------------------------
 \section{Context and motivation}
 % DRAFT for Rohan to rewrite.
-Learning to rank (LTR) orders the candidate documents for a search query so the most relevant come first. Each query--document pair is described by a vector of hand-built features (term matches, link counts, page quality), and on this kind of tabular data gradient-boosted trees have led the public benchmarks for over a decade, with LambdaMART as the standard \citep{burges2010ranknet}. \citet{qin2021neural} argue that neural rankers lost because they were set up poorly, not because they are weaker, and propose DASALC, which they report matches LambdaMART. I test that claim: I rebuild both models, train them on the paper's datasets, compare with the paper's numbers, and study where and why each model wins and what each costs.
+Learning to rank (LTR) orders candidate documents for a search query so the most relevant ones appear first. Each query--document pair is represented by a vector of features (such as term matches, link counts, and page quality). On this type of data, gradient-boosted decision trees have led public benchmarks for over a decade, with LambdaMART as the standard baseline \citep{burges2010ranknet}. \citet{qin2021neural} argue that neural rankers fell behind due to poor setup rather than weaker modeling ability, and introduce DASALC, which they report matches LambdaMART. I test that claim by rebuilding both models, training them on the paper's datasets, comparing against the reported results, and analyzing where each model wins, why, and at what cost.
 % If the stretch goal is met, add: As an extension, I add ColBERTv2 relevance scores as LambdaMART features on Istella22.
 
 \head{Background.}
-\textbf{NDCG@$k$} scores the top $k$ results of a ranking between 0 and 1; a relevant document counts more the higher it is placed (definition in Appendix~\ref{app:math}).
-\textbf{LambdaMART} \citep{burges2010ranknet,ke2017lightgbm} fits boosted regression trees to \emph{lambdas}: pairwise gradients, each scaled by how much swapping the two documents would change NDCG, so training focuses on mistakes near the top.
-\textbf{DASALC} is a feed-forward network trained with a listwise softmax loss. Qin et al.\ trace the neural gap to three weaknesses (poor feature scaling, weak feature interactions, too little capacity) and answer them with four ideas (Table~\ref{tab:dasalc}).
+\textbf{NDCG@$k$} scores the top $k$ ranked results on a scale from 0 to 1, giving higher weight to relevant documents placed closer to the top (Appendix~\ref{app:math}).
+\textbf{LambdaMART} \citep{burges2010ranknet,ke2017lightgbm} trains boosted regression trees on \emph{lambdas}: pairwise gradients scaled by how much swapping two documents would change NDCG, so learning prioritizes top-rank errors.
+\textbf{DASALC} is a feed-forward neural network trained with a listwise softmax loss. Qin et al.\ attribute the neural gap to three issues: poor feature scaling, weak feature interactions, and insufficient capacity. These are addressed with four techniques (Table~\ref{tab:dasalc}).
 
 \begin{table}[h]
 \centering\footnotesize
@@ -87,10 +87,10 @@ Learning to rank (LTR) orders the candidate documents for a search query so the 
 \toprule
 \textbf{Idea} & \textbf{What it does} & \textbf{Why it should help} \\
 \midrule
-log1p & $x \leftarrow \mathrm{sign}(x)\ln(1+|x|)$, per feature & LTR features are heavy-tailed (counts, lengths); trees ignore scale, networks do not. \\
-Gaussian noise & adds $\mathcal{N}(0,\sigma^2)$ to every input, fresh each batch & data augmentation, so a large network can train without overfitting; helps only when the network is large. \\
-Self-attention & each document attends to every other document in its list & listwise context: a document's score can depend on what else was retrieved. \\
-Latent cross & $h_i \leftarrow (1+a_i)\odot h(x_i)$, with $a_i$ the attention output & multiplies the list context into each document's representation, giving the higher-order feature interactions a plain network builds poorly. \\
+log1p & $x \leftarrow \mathrm{sign}(x)\ln(1+|x|)$, per feature & LTR features (like counts and lengths) are often heavily skewed; trees are scale-invariant, whereas neural networks are sensitive to scale. \\
+Gaussian noise & adds $\mathcal{N}(0,\sigma^2)$ to every input, fresh each batch & Acts as data augmentation so a large network can train without overfitting. Helps only when the network is large. \\
+Self-attention & each document attends to every other document in its list & Captures listwise context so a document's score can depend on the other retrieved candidates. \\
+Latent cross & $h_i \leftarrow (1+a_i)\odot h(x_i)$, with $a_i$ the attention output & Multiplies list context into each document's representation, creating higher-order feature interactions that standard feed-forward layers capture poorly. \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -99,36 +99,26 @@ Latent cross & $h_i \leftarrow (1+a_i)\odot h(x_i)$, with $a_i$ the attention ou
 
 % ---------------------------------------------------------------
 \section{Setup}
-% Text from docs/RESULT_INTUITION.md ("What we did, in four steps"), word for word.
-\begin{enumerate}
-\item \textbf{The question:} a 2021 paper claims a new neural ranker (DASALC) has finally caught up with the classic tree-based ranker (LambdaMART, run with LightGBM). We tested that claim.
-\item \textbf{A fair race:} we ran both models on 7 datasets, tuned both the same way (choosing settings on validation data only), and trained the neural model several times to average out luck.
-\item \textbf{Looking closer:} we checked which queries each model wins, whether combining them helps, how speed compares, and whether more data changes the picture.
-\item \textbf{One extra experiment} to test a suspected weakness of the neural model.
-\end{enumerate}
+The 2021 paper claims a new neural ranker (DASALC) has finally caught up with the classic tree-based ranker (LambdaMART, run with LightGBM). I tested that claim. I ran both models on 7 datasets, tuned both the same way (choosing settings on validation data only), and on the four large datasets trained the neural model three times (different random seeds) and averaged the runs. I checked which queries each model wins, whether combining them helps, how speed compares, and whether more data changes the picture. An additional experiment to test a suspected weakness of the neural model was also done.
 
 
 % ---------------------------------------------------------------
 % Stretch goal folded in if met.
 \section{Results}
-% Text from docs/RESULT_INTUITION.md ("What we found", "New thing",
-% "Smaller findings the paper doesn't show"), word for word.
+% Text from docs/RESULT_INTUITION.md and Rohan's rewrite of the first part.
 % Table 2 numbers are from results/final/main_table.md.
-\begin{itemize}
-\item \textbf{Trees: we matched the paper almost exactly.} Like following a recipe and getting the same cake. This shows our setup is sound.
-\item \textbf{Neural: a little weaker than the paper reports.} On the paper's main dataset (WEB30K), averaging three neural runs \textbf{ties} the trees. Everywhere else the trees win: barely on some datasets, clearly on Istella.
-\item \textbf{The paper's key trick backfired.} Adding random noise during training was supposed to help, but in our runs it was like training with a weighted vest: it made things worse.
-\item \textbf{Longer training didn't help.} The neural model had already learned all it could.
-\end{itemize}
+\noindent\textbf{Baseline numbers.} Trees matched the paper almost exactly. Neural was a little weaker than the paper reports. On the paper's main dataset (WEB30K), averaging three neural runs ties the trees. Everywhere else the trees win: barely on some datasets, clearly on Istella (Table~\ref{tab:main}).
+The paper's trick of adding random noise during training did not work as expected. In my runs it made things worse: comparing $\sigma{=}0$ with $\sigma{=}1.5$ in Table~\ref{tab:main} (ensembles where there are three runs), noise lowered test NDCG@5 on 6 of 7 datasets, by 1.3 (Yahoo) to 8.9 points (Istella); only MQ2008, a small dataset with one run, went up ($+3.9$).
+Longer training didn't help either. The neural model had already reached a good score and without noise it stopped early on its own. A longer budget moved its test NDCG@5 by 0.2 points at most.
 
 \begin{table}[h]
 \centering\footnotesize
-\caption{Test NDCG@5 ($\times 100$), ours vs.\ the paper \citep{qin2021neural}. DASALC: mean over 3 seeds, and ``ens'' = the seeds' scores averaged. $\sigma$ is the noise level. Queries with no relevant document are left out.}\label{tab:main}
+\caption{Test NDCG@5 ($\times 100$), mine vs.\ the paper \citep{qin2021neural}. DASALC: mean over 3 seeds, and ``ens'' = the seeds' scores averaged. $\sigma$ is the noise level. Queries with no relevant document are left out.}\label{tab:main}
 \begin{tabular}{@{}l rr rrr rr@{}}
 \toprule
- & \multicolumn{2}{c}{\textbf{LambdaMART}} & \multicolumn{3}{c}{\textbf{DASALC (ours)}} & \multicolumn{2}{c}{\textbf{DASALC (paper)}} \\
+ & \multicolumn{2}{c}{\textbf{LambdaMART}} & \multicolumn{3}{c}{\textbf{DASALC (mine)}} & \multicolumn{2}{c}{\textbf{DASALC (paper)}} \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-6}\cmidrule(l){7-8}
-\textbf{Dataset} & ours & paper & $\sigma{=}0$ & $\sigma{=}0$ ens & $\sigma{=}1.5$ ens & single & ens \\
+\textbf{Dataset} & mine & paper & $\sigma{=}0$ & $\sigma{=}0$ ens & $\sigma{=}1.5$ ens & single & ens \\
 \midrule
 MSLR-WEB30K & 50.04 & 49.66 & 48.99 & 50.10 & 45.06 & 50.92 & 51.72 \\
 Yahoo Set 1 & 75.24 & 74.21 & 72.47 & 73.33 & 72.06 & 73.76 & 74.07 \\
@@ -149,16 +139,16 @@ The most new thing is \textbf{why the neural model loses on long lists, and that
 \item \textbf{The neural model struggles on queries with many candidate documents.}
   \begin{itemize}
   \item The paper never looked at this; it only reported averages.
-  \item We traced it to a training shortcut: the model only practised on lists cut to 200 documents.
-  \item We tested that directly by retraining on full lists, and about half the gap disappeared. So this is a cause we demonstrated, not just a pattern we noticed.
+  \item I traced it to a training shortcut: the model only practised on lists cut to 200 documents.
+  \item I tested that directly by retraining on full lists, and about half the gap disappeared. So this is a cause I demonstrated, not just a pattern I noticed.
   \end{itemize}
 \end{enumerate}
 
 \head{Smaller findings the paper doesn't show.}
 Three smaller findings the paper doesn't show:
 \begin{enumerate}[start=2]
-\item \textbf{Trees and neural are partners, not just rivals.} They get different queries right, so a simple 50/50 mix beats the trees alone. The paper only averaged neural models with each other.
-\item \textbf{The paper's noise trick didn't hold up for us.} It hurt on almost every dataset instead of helping.
+\item \textbf{Trees and neural are partners, not just rivals.} They get different queries right, so a simple 50/50 mix beats the trees alone on the four large datasets (not on the three small ones). The paper only averaged neural models with each other.
+\item \textbf{The paper's noise trick didn't hold up in my runs.} It hurt on almost every dataset instead of helping.
 \item \textbf{The ``simple'' model is the expensive one.} The tuned tree model is about $30\times$ slower to score than the neural one, which goes against the usual view that trees are the cheap option.
 \end{enumerate}
 
@@ -169,13 +159,13 @@ Three smaller findings the paper doesn't show:
 % Text from docs/RESULT_INTUITION.md ("Where each one shines"), word for word.
 % TODO: "why the numbers differ from the paper" goes here (agreed structure); not in the draft yet.
 \begin{itemize}
-\item \textbf{They make different mistakes.} The neural model wins on roughly a third to almost half of individual queries. Blending the two beats either alone, like getting a second doctor's opinion.
+\item \textbf{They make different mistakes.} The neural model wins on roughly a third to almost half of individual queries. Blending the two beats either alone on the four large datasets, like getting a second doctor's opinion.
 \item \textbf{Trees win on long result lists} (queries with many candidate documents).
   \begin{itemize}
   \item The neural model only ever practised on lists cut to 200 documents, like studying with short quizzes and then sitting a long exam.
   \item Retraining it on full lists \textbf{closed about half} of that gap.
   \end{itemize}
-\item \textbf{Neural is far cheaper to run:} about 30 times faster at scoring. The tuned tree model is a huge forest, and shrinking it makes it fast but worse than the neural model.
+\item \textbf{Neural is far cheaper to run:} about 30 times faster at scoring. The tuned tree model is a huge forest, and shrinking it to 300 trees makes it about 5 times faster, but it is then both slower and less accurate than the neural model.
 \item \textbf{More data doesn't flip the result:} trees stay ahead at every training size.
 \end{itemize}
 
@@ -191,20 +181,20 @@ Three smaller findings the paper doesn't show:
 \item Part of neural's weakness is a fixable design choice (the 200-document cutoff), not a fundamental limit.
 \end{itemize}
 
-\head{Our work.}
+\head{My work.}
 
 \noindent\textbf{Went well}
 \begin{itemize}
-\item \textbf{The tree model matched the paper almost exactly.} That's strong evidence our data, metric and setup are right.
+\item \textbf{The tree model matched the paper almost exactly.} That's strong evidence my data, metric and setup are right.
 \item \textbf{The comparison is fair.} Settings were chosen on validation data only, with three seeds per neural config and significance tests.
-\item \textbf{We went beyond the paper:} which queries each model wins, mixing the two models, speed, training size, and a tested explanation for the long-list gap.
+\item \textbf{I went beyond the paper:} which queries each model wins, mixing the two models, speed, training size, and a tested explanation for the long-list gap.
 \item \textbf{Everything is traceable.} Every number links back to its source file and the machine it ran on.
 \end{itemize}
 
 \noindent\textbf{Didn't go well}
 \begin{itemize}
-\item \textbf{The neural model came in below the paper}, so we only partly reproduced their main claim.
-\item \textbf{Our neural tuning was narrower than theirs:} one main architecture and a few variations, versus their wider search.
+\item \textbf{The neural model came in below the paper}, so I only partly reproduced their main claim.
+\item \textbf{My neural tuning was narrower than theirs:} one main architecture and a few variations, versus their wider search.
 \item \textbf{Compute friction cost hours:} Colab disconnects, out-of-memory crashes and Kaggle limits.
 \item \textbf{The small datasets got one neural run each}, so those results are noisier.
 \end{itemize}
@@ -212,7 +202,7 @@ Three smaller findings the paper doesn't show:
 \noindent\textbf{Neutral}
 \begin{itemize}
 \item The GPU type changed speed, not results.
-\item Our Istella validation split is our own (the paper's isn't published), so it's close but not identical.
+\item My Istella validation split is my own (the paper's isn't published), so it's close but not identical.
 \item The list-length fix worked halfway: a real effect, but not the whole story.
 \end{itemize}
 
@@ -235,7 +225,7 @@ Three smaller findings the paper doesn't show:
 \noindent\textbf{Didn't go well}
 \begin{itemize}
 \item \textbf{The neural results are hard to reproduce.} Some details are missing, such as the attention size, the exact tuning and the Istella validation split.
-\item \textbf{The noise trick, a headline idea, didn't hold up} in our runs.
+\item \textbf{The noise trick, a headline idea, didn't hold up} in my runs.
 \item \textbf{The ensemble comparison is uneven:} several neural models averaged together versus a single tree model.
 \item \textbf{It reports only averages}, with no breakdown of which queries each model wins.
 \end{itemize}
@@ -255,27 +245,27 @@ Three smaller findings the paper doesn't show:
 \end{itemize}
 
 \head{Main comparison papers.}
-Two tables: the first covers our work, the paper and the five papers that compare trees and neural models; the second covers the method and dataset papers we built on (Table~\ref{tab:foundations}, Appendix~\ref{app:related}). The last column links each paper back to what we found.
+Two tables: the first covers my work, the paper and the five papers that compare trees and neural models; the second covers the method and dataset papers I built on (Table~\ref{tab:foundations}, Appendix~\ref{app:related}). The last column links each paper back to what I found.
 
 \begin{table}[h]
 \centering\scriptsize
-\caption{Our work, the paper, and the five papers that compare trees and neural models.}\label{tab:review}
+\caption{My work, the paper, and the five papers that compare trees and neural models.}\label{tab:review}
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.105\linewidth}*{5}{>{\raggedright\arraybackslash}X}@{}}
 \toprule
-\textbf{Work} & \textbf{Went well} & \textbf{Didn't go well} & \textbf{Neutral} & \textbf{Could improve} & \textbf{Link to our results} \\
+\textbf{Work} & \textbf{Went well} & \textbf{Didn't go well} & \textbf{Neutral} & \textbf{Could improve} & \textbf{Link to my results} \\
 \midrule
-\textbf{Our work} & Trees match the paper exactly; fair tuning with seeds and significance tests; went beyond averages (per query, blend, speed, list length) & Neural below the paper; narrower neural tuning; compute hiccups; small datasets got one run & GPU type didn't matter; our own Istella validation split & Wider neural search; full-list training everywhere; more seeds & n/a \\
-\textbf{Qin et al.\ 2021} (the paper) \citep{qin2021neural} & Exposed weak tree baselines in earlier work; tree numbers reproduce; ideas are simple & Neural hard to reproduce; noise trick fragile; uneven ensemble comparison & Only 3 datasets; models scored by different software & Release code; same metric code for both; report cost & We confirm the tree side and only partly the neural side \\
-\textbf{Istella22} (Dato et al.\ 2022) \citep{dato2022istella22} & A dataset with both features and raw text, so both model types can be compared fairly & Neural rerankers lag behind tree models & Preliminary experiments only & Fuller neural evaluation & Same direction as ours: trees win, but neural signals add value, much like our blend \\
-\textbf{ShareChat} (Jeunen et al.\ 2023) \citep{jeunen2023sharechat} & A real-world view: cost and hardware matter, not just accuracy & One company, private data, so hard to check & Recommendation, not web search & Public benchmark versions & They found trees cheaper; we found the tuned forest slower on CPU. Cost depends on model size and hardware \\
-\textbf{Lyzhin et al.\ 2023} (Which tricks matter) \citep{lyzhin2023tricks} & Careful unified study of tree ranking methods; finds a better one (YetiRank) & Trees only, no neural comparison & Builds on Qin et al.'s conclusion & Add neural rankers & Supports ``strong trees are the right bar''; a stronger tree would widen our gap \\
-\textbf{McElfresh et al.\ 2023} (When do NNs win?) \citep{mcelfresh2023neural} & Huge study (176 datasets); finds trees handle skewed, heavy-tailed features better & General tabular tasks, not ranking & Says the debate is often overblown & Ranking-specific tests & Fits our biggest gap being on Istella, the dataset with heavily skewed raw features \\
-\textbf{Shwartz-Ziv \& Armon 2022} (Deep learning is not all you need) \citep{shwartzziv2022tabular} & Rigorous; trees win and need less tuning; trees plus neural beats trees alone & Classification and regression only & Tests tabular deep models from other papers & Ranking tasks & Same pattern as ours: trees win alone, but a mix of both is best \\
+\textbf{My work} & Trees match the paper exactly; fair tuning with seeds and significance tests; went beyond averages (per query, blend, speed, list length) & Neural below the paper; narrower neural tuning; compute hiccups; small datasets got one run & GPU type didn't matter; my own Istella validation split & Wider neural search; full-list training everywhere; more seeds & n/a \\
+\textbf{Qin et al.\ 2021} (the paper) \citep{qin2021neural} & Exposed weak tree baselines in earlier work; tree numbers reproduce; ideas are simple & Neural hard to reproduce; noise trick fragile; uneven ensemble comparison & Only 3 datasets; models scored by different software & Release code; same metric code for both; report cost & I confirm the tree side and only partly the neural side \\
+\textbf{Istella22} (Dato et al.\ 2022) \citep{dato2022istella22} & A dataset with both features and raw text, so both model types can be compared fairly & Neural rerankers lag behind tree models & Preliminary experiments only & Fuller neural evaluation & Same direction as mine: trees win, but neural signals add value, much like my blend \\
+\textbf{ShareChat} (Jeunen et al.\ 2023) \citep{jeunen2023sharechat} & A real-world view: cost and hardware matter, not just accuracy & One company, private data, so hard to check & Recommendation, not web search & Public benchmark versions & They found trees cheaper; I found the tuned forest slower on CPU. Cost depends on model size and hardware \\
+\textbf{Lyzhin et al.\ 2023} (Which tricks matter) \citep{lyzhin2023tricks} & Careful unified study of tree ranking methods; finds a better one (YetiRank) & Trees only, no neural comparison & Builds on Qin et al.'s conclusion & Add neural rankers & Supports ``strong trees are the right bar''; a stronger tree would widen my gap \\
+\textbf{McElfresh et al.\ 2023} (When do NNs win?) \citep{mcelfresh2023neural} & Huge study (176 datasets); finds trees handle skewed, heavy-tailed features better & General tabular tasks, not ranking & Says the debate is often overblown & Ranking-specific tests & Fits my biggest gap being on Istella, the dataset with heavily skewed raw features \\
+\textbf{Shwartz-Ziv \& Armon 2022} (Deep learning is not all you need) \citep{shwartzziv2022tabular} & Rigorous; trees win and need less tuning; trees plus neural beats trees alone & Classification and regression only & Tests tabular deep models from other papers & Ranking tasks & Same pattern as mine: trees win alone, but a mix of both is best \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\noindent\textbf{The big picture:} our results agree with the wider literature. Strong trees remain the bar to beat, and neural models help most as a partner. Skewed features favour trees, and cost depends on model size and hardware, not on which family the model belongs to.
+\noindent\textbf{The big picture:} my results agree with the wider literature. Strong trees remain the bar to beat, and neural models help most as a partner. Skewed features favour trees, and cost depends on model size and hardware, not on which family the model belongs to.
 
 
 % ---------------------------------------------------------------
@@ -290,20 +280,20 @@ Two tables: the first covers our work, the paper and the five papers that compar
 
 % 3--5 related works; compared in the Conclusion's table.
 \section{Related work}\label{app:related}
-\citet{lyzhin2023tricks} compare tree-based ranking methods in one setup and obtain an improved YetiRank that beats LambdaMART, so the tree baseline is not fixed either. On tabular data in general, \citet{shwartzziv2022tabular} find that recent deep models lose to XGBoost, even on the datasets of the papers that proposed them, and need more tuning; \citet{mcelfresh2023neural} find across 176 datasets that the gap is often negligible, and that trees win on skewed, heavy-tailed features, the very problem log1p targets. \citet{jeunen2023sharechat} show that in production the choice also turns on cost: a neural ranker won with large data and embeddings, but trees came close for less. \citet{dato2022istella22} release Istella22, which has raw text next to the features, and find that neural ranker scores are strong LambdaMART features, the basis of my extension.
+\citet{lyzhin2023tricks} compare tree-based ranking methods in one setup and build an improved YetiRank that outperforms LambdaMART, showing that the tree baseline is not fixed. More broadly on tabular data, \citet{shwartzziv2022tabular} find that recent deep models lose to XGBoost, even on the datasets used in the papers that introduced them, and require heavier tuning. Across 176 datasets, \citet{mcelfresh2023neural} find that the gap between neural nets and trees is often small, and that trees do better on skewed, heavy-tailed features, the exact issue log1p targets. \citet{jeunen2023sharechat} show that cost matters in production: a neural ranker won with large-scale data and embeddings, while trees came close at lower cost. Finally, \citet{dato2022istella22} introduce Istella22, which pairs raw text with tabular features, and find that neural ranker scores make strong LambdaMART features, the basis of my extension.
 
 % Text from docs/RESULT_INTUITION.md ("Foundations and datasets"), word for word.
 \begin{table}[h]
 \centering\scriptsize
-\caption{The method and dataset papers we built on.}\label{tab:foundations}
+\caption{The method and dataset papers I built on.}\label{tab:foundations}
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.105\linewidth}*{5}{>{\raggedright\arraybackslash}X}@{}}
 \toprule
-\textbf{Work} & \textbf{Went well} & \textbf{Didn't go well} & \textbf{Neutral} & \textbf{Could improve} & \textbf{Link to our results} \\
+\textbf{Work} & \textbf{Went well} & \textbf{Didn't go well} & \textbf{Neutral} & \textbf{Could improve} & \textbf{Link to my results} \\
 \midrule
-\textbf{Burges 2010} (RankNet to LambdaMART) \citep{burges2010ranknet} & Clear, complete explanation of the tree ranker & No experiments (by design) & A tutorial, not a study & Worked examples & Basis of our hand check of the method \\
-\textbf{LightGBM} (Ke et al.\ 2017) \citep{ke2017lightgbm} & Much faster training at the same accuracy & Focus on training speed, not ranking quality & General-purpose tool & Scoring-speed analysis & It's our tree model; scoring speed turned out to be its weak spot \\
-\textbf{Lucchese et al.\ 2016} (pruning tree ensembles) \citep{lucchese2016istella} & Shows big forests can be trimmed without losing quality & Only up to $2.6\times$ faster; 2 datasets & Older work & Combine with neural comparisons & We saw the trade-off too: cutting trees made scoring faster but less accurate \\
-\textbf{ColBERTv2} (Santhanam et al.\ 2022) \citep{santhanam2022colbertv2} & Strong text-based neural retrieval, much smaller index & Needs raw text and GPUs, not feature tables & A different kind of neural model & n/a for our setting & Only relevant to the Istella22 extension the other session is running \\
+\textbf{Burges 2010} (RankNet to LambdaMART) \citep{burges2010ranknet} & Clear, complete explanation of the tree ranker & No experiments (by design) & A tutorial, not a study & Worked examples & Basis of my hand check of the method \\
+\textbf{LightGBM} (Ke et al.\ 2017) \citep{ke2017lightgbm} & Much faster training at the same accuracy & Focus on training speed, not ranking quality & General-purpose tool & Scoring-speed analysis & It's my tree model; scoring speed turned out to be its weak spot \\
+\textbf{Lucchese et al.\ 2016} (pruning tree ensembles) \citep{lucchese2016istella} & Shows big forests can be trimmed without losing quality & Only up to $2.6\times$ faster; 2 datasets & Older work & Combine with neural comparisons & I saw the trade-off too: cutting trees made scoring faster but less accurate \\
+\textbf{ColBERTv2} (Santhanam et al.\ 2022) \citep{santhanam2022colbertv2} & Strong text-based neural retrieval, much smaller index & Needs raw text and GPUs, not feature tables & A different kind of neural model & n/a for my setting & Only relevant to the Istella22 extension \\
 \textbf{Yahoo LTR Challenge} (Chapelle \& Chang 2011) \citep{chapelle2011yahoo} & Large real dataset; LambdaMART-style models won & Features anonymised, hard to interpret & 2010-era & Feature descriptions & Yahoo is where trees beat the paper's tree numbers most \\
 \textbf{LETOR 4.0} (Qin \& Liu 2013) \citep{qin2013letor} & Standard small benchmarks (MQ2007, MQ2008) & Very small; many queries with no relevant docs & Old but widely used & Bigger, cleaner versions & Explains why the small datasets gave noisy results \\
 \bottomrule
