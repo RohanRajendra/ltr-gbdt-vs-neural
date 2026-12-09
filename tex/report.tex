@@ -56,6 +56,8 @@
 
 \begin{document}
 
+% Title page with contents; roman page number so the main body starts at page 1.
+\pagenumbering{roman}\thispagestyle{empty}
 {\large
 \begin{center}{CS6140: Machine Learning} --- Final Report\end{center}}
 \vspace{-6pt}
@@ -66,6 +68,11 @@
 \noindent\textbf{Gradient-Boosted vs.\ Neural Rankers, and Embeddings as Tree Features}
 
 \noindent Paper replicated: Qin et al.\ 2021 \citep{qin2021neural}, \emph{Are Neural Rankers still Outperformed by Gradient Boosted Decision Trees?} (ICLR 2021)
+
+\vspace{12pt}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
 
 \small
 
@@ -265,6 +272,7 @@ Two tables: the first covers the four papers that compare trees and neural model
 \clearpage
 \appendix
 \begin{center}{\color{DarkBlue}\large\bfseries Appendix}\end{center}
+\addcontentsline{toc}{section}{Appendix}
 \vspace{-8pt}
 
 % Extension: kept in the appendix for now.
@@ -357,6 +365,7 @@ Document $i$ gets gradient $-\rho_{ij}|\Delta\mathrm{NDCG}_{ij}|$ and $j$ gets $
 
 % References, placed in the appendix to keep the main body short.
 \clearpage
+\addcontentsline{toc}{section}{References}
 \bibliographystyle{plainnat}
 {\footnotesize\setlength{\bibsep}{1pt}\bibliography{refs}}
 
