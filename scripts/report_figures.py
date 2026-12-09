@@ -24,6 +24,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 FINAL = Path(__file__).resolve().parents[1] / "results" / "final"
 TREES, NEURAL = "#257de0", "#f47230"  # fixed per model across panels (validated pair)
 INK, MUTED, GRID = "#1a1a1a", "#5c5c5c", "#d9d9d9"
+GAP_LABEL = "DASALC \u2212 LambdaMART\n(test NDCG@5 points)"
 
 
 def num(s: str) -> float:
@@ -91,7 +92,7 @@ def bar_labels(ax, xs, vals, offset, spans=None):
 def main():
     plt.rcParams.update({"font.size": 7.5, "font.family": "serif", "axes.titlesize": 8,
                          "axes.labelsize": 7.5, "axes.titlelocation": "left"})
-    fig, axes = plt.subplots(1, 3, figsize=(7.9, 1.95), gridspec_kw={"width_ratios": [1.5, 0.85, 1.25]})
+    fig, axes = plt.subplots(1, 3, figsize=(7.9, 2.05), gridspec_kw={"width_ratios": [1.45, 1.0, 1.2]})
 
     # (a) gap by list length
     ax = axes[0]
@@ -99,11 +100,18 @@ def main():
     xs = range(len(names))
     ax.bar(xs, gap, width=0.62, color=NEURAL, yerr=ci, error_kw=dict(ecolor=MUTED, elinewidth=0.7, capsize=2))
     ax.axhline(0, color=INK, linewidth=0.7)
-    ax.set_xticks(list(xs), [f"{n}\ndocs" for n in names])
-    ax.set_ylabel("DASALC − LambdaMART\n(test NDCG@5 points)")
-    ax.set_title("(a) Gap by list length (quarters of queries)", color=INK)
+    ax.set_xticks(list(xs), names)
+    ax.set_xlabel("documents per query (each bar: a quarter of the queries)")
+    ax.set_ylabel(GAP_LABEL)
+    ax.set_title("(a) Gap by list length", color=INK)
     bar_labels(ax, list(xs), gap, 0.08, ci)
-    ax.set_ylim(min(g - c for g, c in zip(gap, ci)) - 0.55, max(g + c for g, c in zip(gap, ci)) + 0.5)
+    lo, hi = min(g - c for g, c in zip(gap, ci)) - 0.55, max(g + c for g, c in zip(gap, ci)) + 0.95
+    ax.set_ylim(lo, hi)
+    cue = dict(fontsize=6.5, color=MUTED, ha="center")
+    # Which side of zero means what, in the empty top-left and bottom-left corners.
+    cue.update(ha="left", transform=ax.transAxes)
+    ax.text(0.02, 0.97, "\u25b2 DASALC better", va="top", **cue)
+    ax.text(0.02, 0.03, "\u25bc LambdaMART better", va="bottom", **cue)
     style(ax)
 
     # (b) the fix on queries with > 200 documents
@@ -111,9 +119,11 @@ def main():
     cut, whole = long_list_fix()
     ax.bar([0, 1], [cut, whole], width=0.55, color=NEURAL)
     ax.axhline(0, color=INK, linewidth=0.7)
-    ax.set_xticks([0, 1], ["trained on\nlists cut to 200", "trained on\nwhole lists"])
+    ax.set_xticks([0, 1], ["lists cut to 200", "whole lists"])
+    ax.set_xlabel("DASALC trained on")
+    ax.set_ylabel(GAP_LABEL)
     ax.set_ylim(min(cut, whole) * 1.3, 0.4)
-    ax.set_title("(b) Queries with >200 docs", color=INK)
+    ax.set_title("(b) Queries with over 200 docs", color=INK)
     bar_labels(ax, [0, 1], [cut, whole], 0.08)
     style(ax)
 

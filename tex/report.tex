@@ -181,7 +181,7 @@ MQ2008$^\dagger$ & 65.75 & --- & 59.91 & --- & 63.81 & --- & --- \\
 \begin{figure}[h]
 \centering
 \includegraphics[width=\linewidth]{../results/final/fig_lists_cost.pdf}
-\caption{WEB30K. (a) DASALC ($\sigma{=}0$ ensemble) minus LambdaMART test NDCG@5 by documents per query, with 95\% confidence intervals. (b) The same gap on the 634 queries with more than 200 documents, for DASALC trained on lists cut to 200 or on whole lists (3 runs each, otherwise identical). (c) Test NDCG@5 against single-thread CPU scoring time; the open marker is the tuned forest cut to its first 300 trees. Made by \texttt{scripts/report\_figures.py} from \texttt{results/final/}.}\label{fig:lists}
+\caption{Long lists and scoring cost on WEB30K. (a) The neural model is level with or ahead of the trees on short and medium lists but behind on the longest quarter of queries; bars show DASALC (3-run $\sigma{=}0$ ensemble) minus LambdaMART test NDCG@5, with 95\% confidence intervals. (b) On the 634 queries with more than 200 documents, training DASALC on whole lists instead of lists cut to 200 halves its deficit (a separate pair of 3-run ensembles, identical except for training list length). (c) Up and to the left is better: DASALC scores about 32 times faster than the tuned forest, and cutting the forest to its first 300 trees (open marker) leaves it both slower and less accurate than DASALC.}\label{fig:lists}
 \end{figure}
 
 
