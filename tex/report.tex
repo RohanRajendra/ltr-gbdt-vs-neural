@@ -8,7 +8,8 @@
 \usepackage{amsmath, amssymb, amsthm}
 \usepackage{enumitem}
 \usepackage{booktabs}
-\usepackage[top=0.6in,bottom=0.7in,left=0.9in,right=0.9in]{geometry}
+% 0.25in: about the smallest margin a printer can print; the page number sits inside the bottom margin.
+\usepackage[margin=0.25in,includefoot,footskip=0.2in]{geometry}
 \usepackage{microtype}
 \usepackage{kpfonts}
 \usepackage{graphicx}
@@ -44,6 +45,25 @@
 % Section headings styled like the checkpoint's \head: blue, bold, compact.
 \usepackage{titlesec}
 \usepackage{tabularx}
+\usepackage{needspace}
+% A page holding only floats starts them at the top instead of centring them.
+\makeatletter\setlength{\@fptop}{0pt}\makeatother
+% Contents: group lines (The Essentials, Appendix, References) in blue; sections indented, with dot leaders.
+\usepackage{tocloft}
+\renewcommand{\cfttoctitlefont}{\color{DarkBlue}\Large\bfseries}
+\setlength{\cftbeforetoctitleskip}{0pt}
+\setlength{\cftaftertoctitleskip}{8pt}
+\renewcommand{\cftpartfont}{\color{DarkBlue}\large\bfseries}
+\renewcommand{\cftpartpagefont}{\color{DarkBlue}\large\bfseries}
+\renewcommand{\cftpartleader}{\cftdotfill{\cftdotsep}}
+\setlength{\cftbeforepartskip}{10pt}
+\renewcommand{\cftsecfont}{\normalfont}
+\renewcommand{\cftsecpagefont}{\normalfont}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\setlength{\cftsecindent}{1.5em}
+\setlength{\cftbeforesecskip}{3pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\cb}{\textbullet~}
 \usepackage[font=footnotesize,labelfont=bf,skip=2pt]{caption}
 \titleformat{\section}{\color{DarkBlue}\normalsize\bfseries}{\thesection.}{0.4em}{}
 \titleformat{\subsection}{\color{DarkBlue}\small\bfseries}{\thesubsection}{0.4em}{}
@@ -52,14 +72,30 @@
 
 \begin{document}
 
-{\large
-\begin{center}{CS6140: Machine Learning} --- Final Report\end{center}}
-\vspace{-6pt}
-\noindent Track 1: replicate and critique a recent paper \hfill Name: \yourname\ \ (Instructor: \instructor)
-
-\vspace{2pt}
-
-\noindent\textbf{Gradient-Boosted vs.\ Neural Rankers, and Embeddings as Tree Features}
+% Title page with contents; roman page number so the main body starts at page 1.
+\pagenumbering{roman}\thispagestyle{empty}
+\begin{center}
+\vspace*{0.6in}
+{\large CS6140: Machine Learning --- Final Report}\par
+\vspace{0.35in}
+{\color{DarkBlue}\rule{0.8\linewidth}{0.8pt}}\par\vspace{14pt}
+{\color{DarkBlue}\LARGE\bfseries Gradient-Boosted vs.\ Neural Rankers,\\[4pt] and Embeddings as Tree Features\par}
+\vspace{12pt}{\color{DarkBlue}\rule{0.8\linewidth}{0.8pt}}\par
+\vspace{0.25in}
+{\large Track 1: replicate and critique a recent paper}\par
+\vspace{8pt}
+Paper replicated: Qin et al.\ 2021 \citep{qin2021neural},\\ \emph{Are Neural Rankers still Outperformed by Gradient Boosted Decision Trees?} (ICLR 2021)\par
+\vspace{0.3in}
+{\large \yourname}\par\vspace{2pt}
+Instructor: \instructor\par
+\end{center}
+\vspace{0.4in}
+\begin{minipage}{\linewidth}
+\tableofcontents
+\end{minipage}
+\thispagestyle{empty}
+\clearpage
+\pagenumbering{arabic}
 
 \small
 
@@ -69,15 +105,15 @@
 % ===============================================================
 
 % ---------------------------------------------------------------
+\addcontentsline{toc}{part}{The Essentials}
 \section{Context and motivation}
 % DRAFT for Rohan to rewrite.
-Learning to rank (LTR) orders the candidate documents for a search query so the most relevant come first. Each query--document pair is described by a vector of hand-built features (term matches, link counts, page quality), and on this kind of tabular data gradient-boosted trees have led the public benchmarks for over a decade, with LambdaMART as the standard \citep{burges2010ranknet}. \citet{qin2021neural} argue that neural rankers lost because they were set up poorly, not because they are weaker, and propose DASALC, which they report matches LambdaMART. I test that claim: I rebuild both models, train them on the paper's datasets, compare with the paper's numbers, and study where and why each model wins and what each costs.
-% If the stretch goal is met, add: As an extension, I add ColBERTv2 relevance scores as LambdaMART features on Istella22.
+Learning to rank (LTR) orders candidate documents for a search query so the most relevant ones appear first. Each query--document pair is represented by a vector of features (such as term matches, link counts, and page quality). On this type of data, gradient-boosted decision trees have led public benchmarks for over a decade, with LambdaMART as the standard baseline \citep{burges2010ranknet}. \citet{qin2021neural} argue that neural rankers fell behind due to poor setup rather than weaker modeling ability, and introduce DASALC, which they report matches LambdaMART. I test that claim by rebuilding both models, training them on the paper's datasets, comparing against the reported results, and analyzing where each model wins, why, and at what cost. As an extension, I add ColBERTv2 relevance scores as LambdaMART features on Istella22, the one dataset with raw text; they raise NDCG@5 from 72.56 to 73.52 (Appendix~\ref{app:colbert}).
 
 \head{Background.}
-\textbf{NDCG@$k$} scores the top $k$ results of a ranking between 0 and 1; a relevant document counts more the higher it is placed (definition in Appendix~\ref{app:math}).
-\textbf{LambdaMART} \citep{burges2010ranknet,ke2017lightgbm} fits boosted regression trees to \emph{lambdas}: pairwise gradients, each scaled by how much swapping the two documents would change NDCG, so training focuses on mistakes near the top.
-\textbf{DASALC} is a feed-forward network trained with a listwise softmax loss. Qin et al.\ trace the neural gap to three weaknesses (poor feature scaling, weak feature interactions, too little capacity) and answer them with four ideas (Table~\ref{tab:dasalc}).
+\textbf{NDCG@$k$} scores the top $k$ ranked results on a scale from 0 to 1, giving higher weight to relevant documents placed closer to the top (Appendix~\ref{app:math}).
+\textbf{LambdaMART} \citep{burges2010ranknet,ke2017lightgbm} trains boosted regression trees on \emph{lambdas}: pairwise gradients scaled by how much swapping two documents would change NDCG, so learning prioritizes top-rank errors.
+\textbf{DASALC} is a feed-forward neural network trained with a listwise softmax loss. Qin et al.\ attribute the neural gap to three issues: poor feature scaling, weak feature interactions, and insufficient capacity. These are addressed with four techniques (Table~\ref{tab:dasalc}).
 
 \begin{table}[h]
 \centering\footnotesize
@@ -86,61 +122,266 @@ Learning to rank (LTR) orders the candidate documents for a search query so the 
 \toprule
 \textbf{Idea} & \textbf{What it does} & \textbf{Why it should help} \\
 \midrule
-log1p & $x \leftarrow \mathrm{sign}(x)\ln(1+|x|)$, per feature & LTR features are heavy-tailed (counts, lengths); trees ignore scale, networks do not. \\
-Gaussian noise & adds $\mathcal{N}(0,\sigma^2)$ to every input, fresh each batch & data augmentation, so a large network can train without overfitting; helps only when the network is large. \\
-Self-attention & each document attends to every other document in its list & listwise context: a document's score can depend on what else was retrieved. \\
-Latent cross & $h_i \leftarrow (1+a_i)\odot h(x_i)$, with $a_i$ the attention output & multiplies the list context into each document's representation, giving the higher-order feature interactions a plain network builds poorly. \\
+log1p & $x \leftarrow \mathrm{sign}(x)\ln(1+|x|)$, per feature & LTR features (like counts and lengths) are often heavily skewed; trees are scale-invariant, whereas neural networks are sensitive to scale. \\
+Gaussian noise & adds $\mathcal{N}(0,\sigma^2)$ to every input, fresh each batch & Acts as data augmentation so a large network can train without overfitting. Helps only when the network is large. \\
+Self-attention & each document attends to every other document in its list & Captures listwise context so a document's score can depend on the other retrieved candidates. \\
+Latent cross & $h_i \leftarrow (1+a_i)\odot h(x_i)$, with $a_i$ the attention output & Multiplies list context into each document's representation, creating higher-order feature interactions that standard feed-forward layers capture poorly. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\head{Related work.}
-\citet{lyzhin2023tricks} compare tree-based ranking methods in one setup and obtain an improved YetiRank that beats LambdaMART, so the tree baseline is not fixed either. On tabular data in general, \citet{shwartzziv2022tabular} find that recent deep models lose to XGBoost, even on the datasets of the papers that proposed them, and need more tuning; \citet{mcelfresh2023neural} find across 176 datasets that the gap is often negligible, and that trees win on skewed, heavy-tailed features, the very problem log1p targets. \citet{jeunen2023sharechat} show that in production the choice also turns on cost: a neural ranker won with large data and embeddings, but trees came close for less. \citet{dato2022istella22} release Istella22, which has raw text next to the features, and find that neural ranker scores are strong LambdaMART features, the basis of my extension.
+\noindent Related work, and how this project fits it, is in Appendix~\ref{app:related}.
 
 % ---------------------------------------------------------------
-% Datasets, splits, tuning protocol (validation only), compute.
 \section{Setup}
+The 2021 paper claims a new neural ranker (DASALC) has finally caught up with the classic tree-based ranker (LambdaMART, run with LightGBM). I tested that claim. I ran both models on 7 datasets, tuned both the same way (choosing settings on validation data only), and on the four large datasets trained the neural model three times (different random seeds) and averaged the runs. I checked which queries each model wins, whether combining them helps, how speed compares, and whether more data changes the picture. An additional experiment to test a suspected weakness of the neural model was also done.
+
 
 % ---------------------------------------------------------------
-% Compact table: our final numbers vs the paper (ground truth).
-% New findings and the main idea. Stretch goal folded in if met.
+% Stretch goal folded in if met.
 \section{Results}
+% Text from docs/RESULT_INTUITION.md and Rohan's rewrite of the first part.
+% Table 2 numbers are from results/final/main_table.md.
+\noindent\textbf{Baseline numbers.} Trees matched the paper almost exactly. The neural model scored a little below the paper's numbers. On the paper's main dataset (WEB30K), averaging three neural runs ties the trees.
+
+\noindent\textbf{Results.} On the other large datasets and on WEB10K the trees win, by the largest margin on Istella (Table~\ref{tab:main}). The paper's technique of adding random noise during training did not improve results with my 512-unit networks: comparing $\sigma{=}0$ with $\sigma{=}1.5$ in Table~\ref{tab:main} (ensembles where there are three runs), noise lowered test NDCG@5 on 6 of 7 datasets, by 1.3 (Yahoo) to 8.9 points (Istella); only MQ2008, a small dataset with one run, went up ($+3.9$). Without noise, longer training did not help either: the neural model reached its best validation score and stopped early on its own, and a longer budget moved its test NDCG@5 by 0.2 points at most.
+
+\begin{table}[h]
+\centering\footnotesize
+\caption{Test NDCG@5 ($\times 100$), mine vs.\ the paper \citep{qin2021neural}. DASALC: mean over 3 seeds, and ``ens'' = the seeds' scores averaged. $\sigma$ is the noise level. Queries with no relevant document are left out.}\label{tab:main}
+\begin{tabular}{@{}l rr rrr rr@{}}
+\toprule
+ & \multicolumn{2}{c}{\textbf{LambdaMART}} & \multicolumn{3}{c}{\textbf{DASALC (mine)}} & \multicolumn{2}{c}{\textbf{DASALC (paper)}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}\cmidrule(l){7-8}
+\textbf{Dataset} & mine & paper & $\sigma{=}0$ & $\sigma{=}0$ ens & $\sigma{=}1.5$ ens & single & ens \\
+\midrule
+MSLR-WEB30K & 50.04 & 49.66 & 48.99 & 50.10 & 45.06 & 50.92 & 51.72 \\
+Yahoo Set 1 & 75.24 & 74.21 & 72.47 & 73.33 & 72.06 & 73.76 & 74.07 \\
+Istella & 71.16 & 71.24 & 65.14 & 67.01 & 58.07 & 70.06 & 71.32 \\
+Istella-S & 71.93 & --- & 68.22 & 69.93 & 63.31 & --- & --- \\
+MSLR-WEB10K$^\dagger$ & 47.71 & --- & 46.38 & --- & 43.60 & --- & --- \\
+MQ2007$^\dagger$ & 51.77 & --- & 50.08 & --- & 47.95 & --- & --- \\
+MQ2008$^\dagger$ & 65.75 & --- & 59.91 & --- & 63.81 & --- & --- \\
+\bottomrule
+\end{tabular}
+
+{\footnotesize $^\dagger$ One DASALC run each, so no ensemble; the $\sigma{=}1.5$ column is that single run.}
+\end{table}
+
+\needspace{5\baselineskip}
+\head{Findings not included in the paper.}
+% Numbers: results/final/list_size.md, per_query.md, main_table.md, latency.md.
+\begin{enumerate}
+\item \textbf{The neural model struggles on queries with many candidate documents.} It loses on long lists, but this can be improved. The paper reports only averages, so it does not show this. I traced the gap to my training setup: the paper does not give a training list length, and I cut each training list to 200 documents. I tested this directly by retraining on full lists, and about half of the gap disappeared, so the cutoff is shown by experiment to cause part of the gap. On WEB30K queries with more than 200 documents (634 of 6117), the neural ensemble trailed the trees by 3.31 NDCG@5 points; with full-list training the gap fell to 1.76 (a gain of 1.54, $p = 6\times10^{-5}$; Figure~\ref{fig:lists}b).
+\item \textbf{Trees and neural models can work together for improvements.} They get different queries right, so a simple 50/50 blend of their scores beats the trees alone on the four large datasets (not on the three small ones). The paper only averaged neural models with each other. The blend adds 1.08 (WEB30K), 0.22 (Yahoo), 0.13 (Istella) and 0.33 (Istella-S) NDCG@5 points over the trees, all with $p < 0.05$.
+\item \textbf{The tuned tree model is about $30\times$ slower to score than the neural one}. The chosen forest has 1000 trees with up to 1000 leaves each, and every document must pass through all of them, while the neural model has about 1M parameters and scores a whole list with a few matrix multiplications. On one CPU thread this is 56.84 vs.\ 1.76 ms per WEB30K query ($32.2\times$). The 3-run ensemble that ties the trees would take about three times as long, still more than 10 times faster.
+\end{enumerate}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{../results/final/fig_lists_cost.pdf}
+\caption{Long lists and scoring cost on WEB30K. (a) The neural model is level with or ahead of the trees on short and medium lists but behind on the longest quarter of queries; bars show DASALC (3-run $\sigma{=}0$ ensemble) minus LambdaMART test NDCG@5, with 95\% confidence intervals. (b) On the 634 queries with more than 200 documents, training DASALC on whole lists instead of lists cut to 200 halves its deficit (a separate pair of 3-run ensembles, identical except for training list length). (c) Up and to the left is better: DASALC scores about 32 times faster than the tuned forest, and cutting the forest to its first 300 trees (open marker) leaves it both slower and less accurate than DASALC.}\label{fig:lists}
+\end{figure}
+
 
 % ---------------------------------------------------------------
-% Where each model wins, cost (latency), why the numbers differ
-% from the paper. Stretch goal folded in if met.
+% Stretch goal folded in if met.
 \section{Analysis}
+% Based on docs/RESULT_INTUITION.md ("Where each one shines"); numbers from results/final/.
+\begin{itemize}
+\item \textbf{The two models make different errors.} Depending on the dataset, the neural model wins on 30.5--45.3\% of individual test queries and ties on another 7--31\%. Because the errors differ, the 50/50 blend scores above both models on the four large datasets (WEB30K: 51.12, against 50.04 for the trees and 50.10 for the neural ensemble).
+\item \textbf{Trees win on long result lists} (Figure~\ref{fig:lists}a). On WEB30K, the neural ensemble is level with or ahead of the trees on the three quarters of queries with up to 151 documents, but behind on the longest quarter (152--908 documents). It was only trained on lists cut to 200 documents, so it never saw a longer list whole; retraining it on full lists \textbf{closed about half} of the gap on queries with more than 200 documents (Figure~\ref{fig:lists}b).
+\item \textbf{The neural model is far cheaper to run} (Figure~\ref{fig:lists}c): about 32 times faster at scoring than the tuned tree model, a large forest. Cutting the forest to its first 300 trees makes it about 5 times faster, but it is then both slower and less accurate than the neural model.
+\item \textbf{Trees stay ahead at every training size.} On WEB30K with 10\%, 30\% and 100\% of the training queries, the trees score 45.52, 48.17 and 50.04, against 44.99, 46.92 and 48.91 for a single neural run.
+\end{itemize}
+
+\head{Why the numbers differ from the paper.}
+% Numbers: results/final/empty_rule.md; results/dasalc/MSLR-WEB30K_f1_p_h{512,1024,2048}_s*.json; per_query.md, crossover.md; paper Appendix A.
+The paper does not say how it scores queries with no relevant document. On WEB30K this choice moves my LambdaMART from 48.54 (counted as 0) to 51.54 (counted as 1); leaving them out is the only rule under which my WEB30K and Istella numbers both match the paper, so I use it throughout. The neural gap (1.3--4.9 points for a single run) has three likely sources. First, my search was much narrower: the paper tried 256--4096 hidden units, 3--6 layers, 3--6 attention layers, 2--5 heads and a noise level found by binary search over $[0,5]$, while I used one main architecture (512 units, 3 layers, 4 attention layers, 2 heads) and noise of 0 or 1.5. Second, the paper finds that noise helps only in large networks, but my larger networks with noise barely changed the result (WEB30K test NDCG@5 of 44.21 for 1024 units and 43.64 for 2048, one run each, against 43.77 for 512); the 1024-unit network was still improving on validation when it reached its 40-epoch limit, so the large noisy models were likely undertrained. Third, Istella, where the gap is largest, has the longest lists: 319 documents per test query on average, with 72\% of its queries above the 200-document training cut, so the cut from finding~1 costs most there, although the neural model still trails by 3.31 points on Istella's short lists. The paper also averages 3--5 runs where I average 3.
+
 
 % ---------------------------------------------------------------
-% Review of the paper: what worked, what didn't, improvements,
-% comparison with similar papers. Table format.
 \section{Conclusion}
+% Based on docs/RESULT_INTUITION.md ("What it means", "Our work", "The paper",
+% "Main comparison papers").
+The paper's main claim is correct: a well-configured neural ranker can match LambdaMART. In my runs it does so in its best setting and with averaging (WEB30K: 50.10 against 50.04), not on every dataset. Trees remain the safer choice for accuracy, and the neural model is a strong partner: it is cheaper to serve and improves results when blended with trees. Part of the neural model's weakness comes from my 200-document training cutoff, a setting the paper does not specify, rather than from a fundamental limit. These results agree with the wider literature: strong trees remain the baseline to beat, neural models help most when combined with them, and skewed features favour trees.
+
+\par\smallskip\noindent\begin{minipage}{\linewidth}
+{\color{DarkBlue}\textbf{My work.}}\par\vspace{2pt}
+{\footnotesize
+\begin{tabularx}{\linewidth}{@{}LLL@{}}
+\toprule
+\textbf{Positives} & \textbf{Negatives} & \textbf{Neutral} \\
+\midrule
+\cb The tree model matched the paper almost exactly, which is strong evidence that my data, metric and setup are correct.
+\newline\cb The comparison is fair: settings were chosen on validation data only, with three seeds per neural configuration and significance tests.
+\newline\cb I went beyond the paper: which queries each model wins, blending the two models, scoring speed, training size, and a tested explanation for the long-list gap.
+\newline\cb Every number links back to its source file and the machine it ran on.
+&
+\cb The neural model scored below the paper, so I reproduced the main claim only on WEB30K.
+\newline\cb My neural tuning was narrower than the paper's: one main architecture and a few variations, versus their wider search.
+\newline\cb The small datasets got one neural run each, so those results are noisier.
+\newline\cb The paper's noise technique, one of its headline ideas, lowered accuracy in my runs.
+&
+\cb My Istella validation split is my own (the paper's is not published), so it is close but not identical.
+\newline\cb Full-list training closed about half of the long-list gap: a real effect, but not the whole explanation.
+\\
+\bottomrule
+\end{tabularx}}
+\end{minipage}
+
+\noindent\textbf{Could improve}
+\begin{itemize}
+\item A wider neural hyperparameter search, including other noise levels.
+\item Full-list training on every dataset, not only as one test on WEB30K.
+\item Tuning the tree-plus-neural blend weight on validation data instead of fixing it at 50/50.
+\item More seeds for the small datasets.
+\end{itemize}
+
+\par\smallskip\noindent\begin{minipage}{\linewidth}
+{\color{DarkBlue}\textbf{The paper: Qin et al.\ 2021 \citep{qin2021neural}, \emph{Are Neural Rankers still Outperformed by Gradient Boosted Decision Trees?}}}\par\vspace{2pt}
+{\footnotesize
+\begin{tabularx}{\linewidth}{@{}LLL@{}}
+\toprule
+\textbf{Positives} & \textbf{Negatives} & \textbf{Neutral} \\
+\midrule
+\cb Its main warning holds: many earlier neural papers compared against a weak tree implementation. A well-tuned LightGBM is the right baseline, and its numbers reproduce closely.
+\newline\cb Its ideas are simple and clearly described, and averaging several neural runs does help.
+&
+\cb The neural results are hard to reproduce: details such as the attention size, the exact tuning and the Istella validation split are missing.
+\newline\cb The ensemble comparison is uneven: several neural models averaged together versus a single tree model.
+\newline\cb It reports only averages, with no breakdown of which queries each model wins.
+&
+\cb It uses only three datasets.
+\newline\cb The two models were scored by different software (LightGBM and TF-Ranking), each with its own rule for queries that have no relevant documents. The paper does not say which rule it used, and the choice moves WEB30K NDCG@5 by up to 3 points.
+\\
+\bottomrule
+\end{tabularx}}
+\end{minipage}
+
+\head{Main comparison papers.}
+Two tables: the first covers the four papers that compare trees and neural models; the second covers the method and dataset papers I built on (Table~\ref{tab:foundations}, Appendix~\ref{app:related}). The last column links each paper to my results.
+
+\begin{table}[h]
+\centering\scriptsize
+\caption{The four papers that compare trees and neural models.}\label{tab:review}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.17\linewidth}LLLL@{}}
+\toprule
+\textbf{Work} & \textbf{Positives} & \textbf{Negatives} & \textbf{Neutral} & \textbf{Link to my results} \\
+\midrule
+\textbf{Dato et al.\ 2022} \citep{dato2022istella22}, \emph{The Istella22 Dataset: Bridging Traditional and Neural Learning to Rank Evaluation} & A dataset with both features and raw text, so both model types can be compared fairly & Neural rerankers lag behind tree models & Releases 8.4M web documents with text and 220 features per query--document pair; tests neural scores as extra LambdaMART features & Same direction as mine: trees win, but neural signals add value, much like my blend \\
+\textbf{Lyzhin et al.\ 2023} \citep{lyzhin2023tricks}, \emph{Which Tricks Are Important for Learning to Rank?} & Careful unified study of tree ranking methods; finds a better one (YetiRank) & Trees only, no neural comparison & Compares LambdaMART, YetiRank and StochasticRank in one setup, and asks whether to optimize a smoothed ranking loss directly or a convex surrogate & Supports ``strong trees are the right baseline''; a stronger tree would widen my gap \\
+\textbf{McElfresh et al.\ 2023} \citep{mcelfresh2023neural}, \emph{When Do Neural Nets Outperform Boosted Trees on Tabular Data?} & Largest tabular comparison to date; finds trees handle skewed, heavy-tailed features better & General tabular tasks, not ranking & Compares 19 algorithms on 176 datasets; the gap is often negligible, and light tuning of the trees can matter more than the choice of model family & Fits my biggest gap being on Istella, the dataset with heavily skewed raw features \\
+\textbf{Shwartz-Ziv \& Armon 2022} \citep{shwartzziv2022tabular}, \emph{Tabular Data: Deep Learning is Not All You Need} & Rigorous; trees win and need less tuning; trees plus neural beats trees alone & Classification and regression only & Tests tabular deep models from other papers & Same pattern as mine: trees win alone, but a mix of both is best \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
 
 % ---------------------------------------------------------------
-\bibliographystyle{plainnat}
-% TODO: remove \nocite{*} once the text cites its references.
-\nocite{*}
-{\footnotesize\setlength{\bibsep}{1pt}\bibliography{refs}}
 
 % ===============================================================
 % APPENDIX: details, math, extras.
 % ===============================================================
 \clearpage
 \appendix
+\begin{center}{\color{DarkBlue}\large\bfseries Appendix}\end{center}
+\addcontentsline{toc}{part}{Appendix}
+\vspace{-8pt}
 
-% Lambda gradients, DASALC architecture details.
-\section{Derivations and model details}\label{app:math}
+% Extension: kept in the appendix for now.
+\section{ColBERTv2 relevance scores as LambdaMART features on Istella22}\label{app:colbert}
+% Numbers: results/istella22_colbert_nested/summary.md (nested CV, laptop run).
+\noindent\textbf{Idea.} Istella22 \citep{dato2022istella22} is the only dataset here that includes the raw query and document text, so a text-based neural model and a feature-based tree model can work on the same query--document pairs. LambdaMART splits on one feature at a time and cannot use a dense embedding directly, so I turned ColBERTv2's \citep{santhanam2022colbertv2} token-level matching into five numbers per pair and gave them to LambdaMART as extra features.
 
-% Checkpoint-style comparison with the paper.
-\section{Initial comparison with the paper}
+\noindent\textbf{Features.} Each document is its title plus the first 180 words of its text. ColBERTv2 encodes the query as 32 token embeddings and the document as one embedding per token; for each query token I take its highest cosine similarity to any document token. From these: \emph{maxsim} (the standard ColBERT score, the sum over all 32 query tokens), \emph{mean\_max} and \emph{max\_max} (the mean and the maximum over the query's real tokens), \emph{coverage} (the share of real query tokens whose best similarity exceeds 0.5), and \emph{doc\_empty} (the document has no text).
+
+\noindent\textbf{Protocol.} ColBERT scores only the 2,198 test queries (1.5M query--document pairs), so LambdaMART is trained and tested on the official 5-fold split of these queries. I use nested cross-validation: for each test fold, every setting (6 leaf counts from 7 to 1000, learning rate 0.05 or 0.1) is trained on 3 of the 4 remaining folds and validated on the fourth, in all 4 rotations; the setting with the best mean validation NDCG@5 is refit on all 4 folds. Three seeds; NDCG is averaged over seeds.
+
+\begin{table}[h]
+\centering\footnotesize
+\caption{Istella22 test NDCG ($\times 100$), mean over the 5 test folds.}\label{tab:colbert}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Features} & \textbf{Count} & \textbf{NDCG@1} & \textbf{NDCG@5} & \textbf{NDCG@10} \\
+\midrule
+Istella22 features only & 220 & 60.08 & 72.56 & 76.56 \\
+ColBERT features only & 5 & 33.76 & 45.26 & 50.18 \\
+ColBERT maxsim alone (no training) & 1 & 34.30 & 45.11 & 49.72 \\
+Both & 225 & \textbf{60.84} & \textbf{73.52} & \textbf{77.40} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Results.} Adding the five ColBERT features to the 220 production features raises NDCG@5 by 0.97 points (95\% CI 0.52--1.42; paired $t$-test over queries, $p = 2.4\times10^{-5}$). It is better on 958 queries and worse on 784, and higher in all 5 folds. On their own the ColBERT features are much weaker (45.26), no better than the untrained maxsim score, yet in the combined model they account for 50.8\% of the total split gain, with maxsim the most-used feature (41.3\%). This matches \citet{dato2022istella22}: neural text scores rank poorly alone but are strong signals for a tree model.
+
+\noindent\textbf{Limitation.} The ColBERTv2 checkpoint was trained on English (MS MARCO), while Istella22 is Italian, so these features likely understate what a multilingual model would give.
+
+
+% 3--5 related works; compared in the Conclusion's table.
+\section{Related work}\label{app:related}
+\citet{lyzhin2023tricks} compare tree-based ranking methods in one setup and build an improved YetiRank that outperforms LambdaMART, showing that the tree baseline is not fixed. More broadly on tabular data, \citet{shwartzziv2022tabular} find that recent deep models lose to XGBoost, even on the datasets used in the papers that introduced them, and require heavier tuning. Across 176 datasets, \citet{mcelfresh2023neural} find that the gap between neural nets and trees is often small, and that trees do better on skewed, heavy-tailed features, the exact issue log1p targets. Finally, \citet{dato2022istella22} introduce Istella22, which pairs raw text with tabular features, and find that neural ranker scores make strong LambdaMART features, the basis of my extension.
+
+% Text from docs/RESULT_INTUITION.md ("Foundations and datasets"), word for word.
+\begin{table}[h]
+\centering\scriptsize
+\caption{The method and dataset papers I built on.}\label{tab:foundations}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.17\linewidth}LLLL@{}}
+\toprule
+\textbf{Work} & \textbf{Positives} & \textbf{Negatives} & \textbf{Neutral} & \textbf{Link to my results} \\
+\midrule
+\textbf{Burges 2010} \citep{burges2010ranknet}, \emph{From RankNet to LambdaRank to LambdaMART: An Overview} & Clear, complete explanation of the tree ranker & No experiments (by design) & A tutorial, not a study & Basis of my hand check of the method \\
+\textbf{Ke et al.\ 2017} \citep{ke2017lightgbm}, \emph{LightGBM: A Highly Efficient Gradient Boosting Decision Tree} & Much faster training at the same accuracy & Focus on training speed, not ranking quality & General-purpose tool & It is my tree model; scoring speed is its weak point \\
+\textbf{Lucchese et al.\ 2016} \citep{lucchese2016istella}, \emph{Post-Learning Optimization of Tree Ensembles for Efficient Ranking} & Shows large forests can be pruned without losing quality & Only up to $2.6\times$ faster; 2 datasets & Older work & I saw the trade-off too: cutting trees made scoring faster but less accurate \\
+\textbf{Santhanam et al.\ 2022} \citep{santhanam2022colbertv2}, \emph{ColBERTv2: Effective and Efficient Retrieval via Lightweight Late Interaction} & Strong text-based neural retrieval, much smaller index & Needs raw text and GPUs, not feature tables & A different kind of neural model & Only relevant to the Istella22 extension \\
+\textbf{Chapelle \& Chang 2011} \citep{chapelle2011yahoo}, \emph{Yahoo! Learning to Rank Challenge Overview} & Large real dataset; LambdaMART-style models won & Features anonymised, hard to interpret & 2010-era & Yahoo is where my trees beat the paper's tree numbers most \\
+\textbf{Qin \& Liu 2013} \citep{qin2013letor}, \emph{Introducing LETOR 4.0 Datasets} & Standard small benchmarks (MQ2007, MQ2008) & Very small; many queries with no relevant docs & Old but widely used & Explains why the small datasets gave noisy results \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% NDCG, lambdas, DASALC loss and architecture; training settings and the LightGBM grid.
+\section{Derivations, model details and settings}\label{app:math}
+% Sources: src/ltr/metrics.py, src/ltr/dasalc.py, scripts/run_lgbm.py, scripts/run_dasalc.py, configs/suites.py.
+\noindent\textbf{NDCG@$k$.} For a query with labels $y$ and a ranking $\pi$ by predicted score,
+\[
+\mathrm{DCG}@k=\sum_{r=1}^{k}\frac{2^{y_{\pi(r)}}-1}{\log_2(r+1)},\qquad \mathrm{NDCG}@k=\frac{\mathrm{DCG}@k}{\mathrm{IDCG}@k},
+\]
+where IDCG@$k$ is the DCG of the ideal ordering. A query with no relevant document has IDCG $=0$, so its NDCG is undefined: LightGBM scores it as 1 by default, TF-Ranking as 0, and I leave it out.
+
+\noindent\textbf{LambdaMART's lambdas.} For a pair $i,j$ with $y_i>y_j$ and current scores $s_i,s_j$, let $\rho_{ij}=1/(1+e^{\,s_i-s_j})$ be the RankNet probability that the pair is ordered wrongly. Swapping the two documents changes NDCG by
+\[
+|\Delta\mathrm{NDCG}_{ij}|=\frac{|G_i-G_j|\,|D(r_i)-D(r_j)|}{\mathrm{IDCG}},\qquad G=2^{y}-1,\quad D(r)=\frac{1}{\log_2(1+r)}.
+\]
+Document $i$ gets gradient $-\rho_{ij}|\Delta\mathrm{NDCG}_{ij}|$ and $j$ gets $+\rho_{ij}|\Delta\mathrm{NDCG}_{ij}|$, summed over pairs; the Hessian is $\rho_{ij}(1-\rho_{ij})|\Delta\mathrm{NDCG}_{ij}|$. Each new tree fits these, and each leaf takes the Newton step $-\sum g/\sum h$. LightGBM also divides each pair's weight by $0.01+|s_i-s_j|$, uses only pairs with at least one document in the current top 20, and rescales each query's gradients. Appendix~\ref{app:checks} checks these against LightGBM by hand.
+
+\noindent\textbf{DASALC.} For one query's list: (1)~$x\leftarrow\mathrm{sign}(x)\ln(1+|x|)$ (skipped on Yahoo, whose features are already normalized), then batch normalization; (2)~during training only, add $\mathcal{N}(0,\sigma^2)$ to every element; (3)~document tower: $3\times$[fully connected $\to$ ReLU $\to$ batch norm], 512 units, giving $h(x_i)$; (4)~list context: 4 multi-head self-attention layers (2 heads of size 100, each followed by layer norm), giving $a_i$; (5)~latent cross $(1+Wa_i)\odot h(x_i)$; (6)~score $s_i=\mathrm{FC}(\mathrm{ReLU}(\cdot))$, with dropout 0.4 before this last layer only. The loss is the softmax cross-entropy on the raw labels, $\ell=-\sum_i y_i\log\bigl(e^{s_i}/\sum_j e^{s_j}\bigr)$, averaged over queries with at least one relevant document.
+
+\noindent\textbf{Settings.} \emph{Neural model:} Adam with learning rate 0.001, batches of 128 queries, each training list randomly cut to 200 documents; training stops when validation NDCG@5 has not improved for 10 epochs, and the best validation checkpoint is kept. Epoch limits were 30--60 for the first runs; the longer runs allowed 100 epochs ($\sigma{=}0$) or 200 epochs with a patience of 30 ($\sigma{=}1.5$). \emph{LightGBM:} the paper's grid, with 200, 500 or 1000 leaves and learning rate 0.01, 0.05, 0.1 or 0.5, each forest scored at 300, 500 and 1000 trees; the winner is chosen by validation NDCG@5. Other settings: at least 50 documents per leaf, and 90\% of features and of documents sampled per tree. Full Istella and Istella-S used only learning rates 0.05 and 0.1, to save time; MQ2007 and MQ2008 used 31 leaves with early stopping.
+
+\noindent\textbf{Code.} \texttt{src/ltr/} holds data loading (\texttt{data.py}, LETOR files cached as arrays), the model (\texttt{dasalc.py}) and the metric (\texttt{metrics.py}). \texttt{scripts/} runs each model (\texttt{run\_lgbm.py}, \texttt{run\_dasalc.py}), runs whole experiment suites on any machine (\texttt{run\_suite.py}, defined in \texttt{configs/suites.py}), and builds every final table, plus \texttt{facts.md}, from the stored results (\texttt{analyze.py}).
+
 
 % Hand check of lambdas, our NDCG vs LightGBM's, the bug found and fixed.
-\section{Correctness checks}
+\section{Correctness checks}\label{app:checks}
+% Sources: results/hand_check_mq2008.json (scripts/hand_check_lambdas.py), tests/, results/dasalc/MSLR-WEB10K_f1_dasalc_{prefix_bug,fix}.json, results/final/latency.md.
+\noindent\textbf{Hand check of LambdaMART.} I worked through one MQ2008 query by hand (query 10686: 7 documents, labels 2, 0, 0, 0, 0, 2, 1, fixed starting scores). (1)~For all 14 pairs with different labels, the shortcut $|\Delta\mathrm{NDCG}_{ij}|$ from Appendix~\ref{app:math} equals the change from actually swapping the two documents and recomputing NDCG, to within $2\times10^{-16}$. (2)~I computed the gradients and Hessians by hand, following LightGBM's rules, and turned them into each leaf's Newton step. One LightGBM tree, trained with learning rate 1 and the document's position as its only feature (so each leaf holds one or two documents), gives the same leaf values to within $6\times10^{-5}$, and to within $3\times10^{-7}$ when my calculation uses LightGBM's lookup-table sigmoid.
 
-% Implementation and design decisions.
-\section{Implementation details}
+\noindent\textbf{The metric.} My NDCG code reproduces a hand-worked three-document example and matches LightGBM's built-in NDCG@1, @5 and @10 on the MQ2008 test set to within $10^{-6}$ (scoring empty queries as 1, LightGBM's rule).
 
-% Only if the stretch goal was not met.
-\section{Stretch goal: ColBERTv2 scores as tree features}
+\noindent\textbf{The neural model.} Ten unit tests check that the loss equals the paper's formula and skips queries with no relevant document; that reordering the input list reorders the scores the same way (the paper's Proposition~1); that padding a list does not change its scores; that gradients stay finite with padding; that dropout acts only before the output layer and only in training; that the plain-network variant has no attention; and that the log1p transform is correct.
+
+\noindent My first version applied self-attention to the hidden layer's output instead of the normalized inputs, as the paper specifies. Fixing this raised WEB10K test NDCG@5 from 39.12 to 42.12 ($\sigma{=}1.5$, one run each). I then matched the paper more closely: the loss weighting, a ReLU before the output layer, the fully connected $\to$ ReLU $\to$ batch norm order without dropout, and attention without an extra input projection or feed-forward sublayer.
+
+\noindent\textbf{Stored scores.} Before the speed test, each timed model's test scores were recomputed and checked against its stored test NDCG@5 (50.04 for the trees, 48.91 for the neural model).
+
+
+
+% References, placed in the appendix to keep the main body short.
+\clearpage
+\addcontentsline{toc}{part}{References}
+\bibliographystyle{plainnat}
+{\footnotesize\setlength{\bibsep}{1pt}\bibliography{refs}}
 
 \end{document}
