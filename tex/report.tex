@@ -79,7 +79,7 @@
 {\large CS6140: Machine Learning --- Final Report}\par
 \vspace{0.35in}
 {\color{DarkBlue}\rule{0.8\linewidth}{0.8pt}}\par\vspace{14pt}
-{\color{DarkBlue}\LARGE\bfseries Gradient-Boosted vs.\ Neural Rankers,\\[4pt] and Embeddings as Tree Features\par}
+{\color{DarkBlue}\LARGE\bfseries Gradient-Boosted vs.\ Neural Rankers,\\[4pt] and Neural Relevance Scores as Tree Features\par}
 \vspace{12pt}{\color{DarkBlue}\rule{0.8\linewidth}{0.8pt}}\par
 \vspace{0.25in}
 {\large Track 1: replicate and critique a recent paper}\par
@@ -144,7 +144,7 @@ The 2021 paper claims a new neural ranker (DASALC) has finally caught up with th
 % Table 2 numbers are from results/final/main_table.md.
 \noindent\textbf{Baseline numbers.} Trees matched the paper almost exactly. The neural model scored a little below the paper's numbers. On the paper's main dataset (WEB30K), averaging three neural runs ties the trees.
 
-\noindent\textbf{Results.} Everywhere else the trees win: barely on some datasets, clearly on Istella (Table~\ref{tab:main}). The paper's technique of adding random noise during training did not improve results; in my runs it lowered accuracy (finding~3 below). Longer training did not help either. Without noise, the neural model reached its best validation score and stopped early on its own, and a longer budget moved its test NDCG@5 by 0.2 points at most.
+\noindent\textbf{Results.} On the other large datasets and on WEB10K the trees win, by the largest margin on Istella (Table~\ref{tab:main}). The paper's technique of adding random noise during training did not improve results with my 512-unit networks: comparing $\sigma{=}0$ with $\sigma{=}1.5$ in Table~\ref{tab:main} (ensembles where there are three runs), noise lowered test NDCG@5 on 6 of 7 datasets, by 1.3 (Yahoo) to 8.9 points (Istella); only MQ2008, a small dataset with one run, went up ($+3.9$). Without noise, longer training did not help either: the neural model reached its best validation score and stopped early on its own, and a longer budget moved its test NDCG@5 by 0.2 points at most.
 
 \begin{table}[h]
 \centering\footnotesize
@@ -172,10 +172,9 @@ MQ2008$^\dagger$ & 65.75 & --- & 59.91 & --- & 63.81 & --- & --- \\
 \head{Findings not included in the paper.}
 % Numbers: results/final/list_size.md, per_query.md, main_table.md, latency.md.
 \begin{enumerate}
-\item \textbf{The neural model struggles on queries with many candidate documents.} It loses on long lists, but this can be improved. The paper reports only averages, so it does not show this. I traced the gap to a training shortcut: the model was only trained on lists cut to 200 documents. I tested this directly by retraining on full lists, and about half of the gap disappeared, so the cause is demonstrated rather than only observed. On WEB30K queries with more than 200 documents (634 of 6117), the neural ensemble trailed the trees by 3.31 NDCG@5 points; with full-list training the gap fell to 1.76 (a gain of 1.54, $p = 6\times10^{-5}$; Figure~\ref{fig:lists}b).
+\item \textbf{The neural model struggles on queries with many candidate documents.} It loses on long lists, but this can be improved. The paper reports only averages, so it does not show this. I traced the gap to my training setup: the paper does not give a training list length, and I cut each training list to 200 documents. I tested this directly by retraining on full lists, and about half of the gap disappeared, so the cutoff is shown by experiment to cause part of the gap. On WEB30K queries with more than 200 documents (634 of 6117), the neural ensemble trailed the trees by 3.31 NDCG@5 points; with full-list training the gap fell to 1.76 (a gain of 1.54, $p = 6\times10^{-5}$; Figure~\ref{fig:lists}b).
 \item \textbf{Trees and neural models can work together for improvements.} They get different queries right, so a simple 50/50 blend of their scores beats the trees alone on the four large datasets (not on the three small ones). The paper only averaged neural models with each other. The blend adds 1.08 (WEB30K), 0.22 (Yahoo), 0.13 (Istella) and 0.33 (Istella-S) NDCG@5 points over the trees, all with $p < 0.05$.
-\item \textbf{Adding input noise during training lowered accuracy.} The paper presents Gaussian noise as a way to train a large network without overfitting, but in my runs it hurt on almost every dataset. Comparing $\sigma{=}0$ with $\sigma{=}1.5$ in Table~\ref{tab:main} (ensembles where there are three runs), noise lowered test NDCG@5 on 6 of 7 datasets, by 1.3 (Yahoo) to 8.9 points (Istella); only MQ2008, a small dataset with one run, went up ($+3.9$).
-\item \textbf{The tuned tree model is about $30\times$ slower to score than the neural one}, which goes against the usual view that trees are the cheaper option. The chosen forest has 1000 trees with up to 1000 leaves each, and every document must pass through all of them, while the neural model has about 1M parameters and scores a whole list with a few matrix multiplications. On one CPU thread this is 56.84 vs.\ 1.76 ms per WEB30K query ($32.2\times$).
+\item \textbf{The tuned tree model is about $30\times$ slower to score than the neural one}. The chosen forest has 1000 trees with up to 1000 leaves each, and every document must pass through all of them, while the neural model has about 1M parameters and scores a whole list with a few matrix multiplications. On one CPU thread this is 56.84 vs.\ 1.76 ms per WEB30K query ($32.2\times$). The 3-run ensemble that ties the trees would take about three times as long, still more than 10 times faster.
 \end{enumerate}
 
 \begin{figure}[h]
@@ -198,16 +197,14 @@ MQ2008$^\dagger$ & 65.75 & --- & 59.91 & --- & 63.81 & --- & --- \\
 
 \head{Why the numbers differ from the paper.}
 % Numbers: results/final/empty_rule.md; results/dasalc/MSLR-WEB30K_f1_p_h{512,1024,2048}_s*.json; per_query.md, crossover.md; paper Appendix A.
-The paper does not say how it scores queries with no relevant document. On WEB30K this choice moves my LambdaMART from 48.54 (counted as 0) to 51.54 (counted as 1); leaving them out is the only rule under which my WEB30K and Istella numbers both match the paper, so I use it throughout. The neural gap (1.3--4.9 points for a single run) has three likely sources. First, my search was much narrower: the paper tried 256--4096 hidden units, 3--6 layers, 3--6 attention layers, 2--5 heads and a noise level found by binary search over $[0,5]$, while I used one architecture (512 units, 3 layers, 4 attention layers, 2 heads) and noise of 0 or 1.5. Second, the paper finds that noise helps only in large networks, but my larger networks with noise did not improve (WEB30K test NDCG@5 of 44.21 for 1024 units and 43.64 for 2048, one run each, against 43.77 for 512); the 1024-unit network was still improving on validation when it reached its 40-epoch limit, so the large noisy models were likely undertrained. Third, Istella, where the gap is largest, has the longest lists: 319 documents per test query on average, with 72\% of its queries above the 200-document training cut, so the cut from finding~1 costs most there, although the neural model still trails by 3.31 points on Istella's short lists. The paper also averages 3--5 runs where I average 3.
+The paper does not say how it scores queries with no relevant document. On WEB30K this choice moves my LambdaMART from 48.54 (counted as 0) to 51.54 (counted as 1); leaving them out is the only rule under which my WEB30K and Istella numbers both match the paper, so I use it throughout. The neural gap (1.3--4.9 points for a single run) has three likely sources. First, my search was much narrower: the paper tried 256--4096 hidden units, 3--6 layers, 3--6 attention layers, 2--5 heads and a noise level found by binary search over $[0,5]$, while I used one main architecture (512 units, 3 layers, 4 attention layers, 2 heads) and noise of 0 or 1.5. Second, the paper finds that noise helps only in large networks, but my larger networks with noise barely changed the result (WEB30K test NDCG@5 of 44.21 for 1024 units and 43.64 for 2048, one run each, against 43.77 for 512); the 1024-unit network was still improving on validation when it reached its 40-epoch limit, so the large noisy models were likely undertrained. Third, Istella, where the gap is largest, has the longest lists: 319 documents per test query on average, with 72\% of its queries above the 200-document training cut, so the cut from finding~1 costs most there, although the neural model still trails by 3.31 points on Istella's short lists. The paper also averages 3--5 runs where I average 3.
 
 
 % ---------------------------------------------------------------
 \section{Conclusion}
 % Based on docs/RESULT_INTUITION.md ("What it means", "Our work", "The paper",
 % "Main comparison papers").
-The paper's main claim is correct: a well-configured neural ranker can match LambdaMART. In my runs it does so in its best setting and with averaging (WEB30K: 50.10 against 50.04), not on every dataset. Trees remain the safer choice for accuracy, and the neural model is a strong partner: it is cheaper to serve and improves results when blended with trees. Part of the neural model's weakness comes from a design choice that can be fixed (the 200-document cutoff), not from a fundamental limit.
-
-\noindent\textbf{The big picture:} my results agree with the wider literature. Strong trees remain the baseline to beat, and neural models help most when combined with them. Skewed features favour trees, and cost depends on model size and hardware, not on which family the model belongs to.
+The paper's main claim is correct: a well-configured neural ranker can match LambdaMART. In my runs it does so in its best setting and with averaging (WEB30K: 50.10 against 50.04), not on every dataset. Trees remain the safer choice for accuracy, and the neural model is a strong partner: it is cheaper to serve and improves results when blended with trees. Part of the neural model's weakness comes from my 200-document training cutoff, a setting the paper does not specify, rather than from a fundamental limit. These results agree with the wider literature: strong trees remain the baseline to beat, neural models help most when combined with them, and skewed features favour trees.
 
 \par\smallskip\noindent\begin{minipage}{\linewidth}
 {\color{DarkBlue}\textbf{My work.}}\par\vspace{2pt}
@@ -226,8 +223,7 @@ The paper's main claim is correct: a well-configured neural ranker can match Lam
 \newline\cb The small datasets got one neural run each, so those results are noisier.
 \newline\cb The paper's noise technique, one of its headline ideas, lowered accuracy in my runs.
 &
-\cb Using different GPUs changed the training speed; the results were not affected.
-\newline\cb My Istella validation split is my own (the paper's is not published), so it is close but not identical.
+\cb My Istella validation split is my own (the paper's is not published), so it is close but not identical.
 \newline\cb Full-list training closed about half of the long-list gap: a real effect, but not the whole explanation.
 \\
 \bottomrule
@@ -257,7 +253,7 @@ The paper's main claim is correct: a well-configured neural ranker can match Lam
 \newline\cb It reports only averages, with no breakdown of which queries each model wins.
 &
 \cb It uses only three datasets.
-\newline\cb The two models were scored by different software (LightGBM and TF-Ranking), each with its own rule for queries that have no relevant documents. The effect is small, but it complicates direct comparison.
+\newline\cb The two models were scored by different software (LightGBM and TF-Ranking), each with its own rule for queries that have no relevant documents. The paper does not say which rule it used, and the choice moves WEB30K NDCG@5 by up to 3 points.
 \\
 \bottomrule
 \end{tabularx}}
