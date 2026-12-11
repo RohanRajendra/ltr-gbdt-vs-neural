@@ -322,7 +322,9 @@ Two tables: the first covers the four papers that compare trees and neural model
 \noindent\textbf{Protocol.} ColBERT scores only the 2,198 test queries (1.5M query--document pairs), so LambdaMART is trained and tested on the official 5-fold split of these queries. I use nested cross-validation: for each test fold, every setting (6 leaf counts from 7 to 1000, learning rate 0.05 or 0.1) is trained on 3 of the 4 remaining folds and validated on the fourth, in all 4 rotations; the setting with the best mean validation NDCG@5 is refit on all 4 folds. Three seeds; NDCG is averaged over seeds.
 
 \begin{table}[h]
-\centering\footnotesize
+% Table 5 (left) beside the extension's tuning budget (right).
+\begin{minipage}[t]{0.55\linewidth}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
 \caption{Istella22 test NDCG ($\times 100$), mean over the 5 test folds.}\label{tab:colbert}
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
@@ -330,10 +332,29 @@ Two tables: the first covers the four papers that compare trees and neural model
 \midrule
 Istella22 features only & 220 & 60.08 & 72.56 & 76.56 \\
 ColBERT features only & 5 & 33.76 & 45.26 & 50.18 \\
-ColBERT maxsim alone (no training) & 1 & 34.30 & 45.11 & 49.72 \\
+maxsim alone (no training) & 1 & 34.30 & 45.11 & 49.72 \\
 Both & 225 & \textbf{60.84} & \textbf{73.52} & \textbf{77.40} \\
 \bottomrule
 \end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.42\linewidth}
+\centering\scriptsize\setlength{\tabcolsep}{4pt}
+% Sources: results/istella22_colbert_nested/summary.md (per-fold configs, trees, runtime) and
+% scripts/istella22_colbert_nested.py (grid, early stopping, cap); max early-stopping point 1351 of 3000.
+\caption{LambdaMART tuning for each Istella22 feature set.}\label{tab:colbert_tuning}
+\begin{tabular}{@{}lrlr@{}}
+\toprule
+\textbf{Features} & \textbf{CPU-min} & \textbf{Leaves chosen} & \textbf{Trees} \\
+\midrule
+Istella22 only & 213 & 63 (4 folds), 200 (1) & 476 \\
+ColBERT only & 36 & 7 (all 5 folds) & 113 \\
+Both & 200 & 63 (all 5 folds) & 499 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\raggedright Each set: the same 12 configs (6 leaf counts from 7 to 1000 $\times$ learning rate 0.05 or 0.1), early stopping (cap of 3000 trees, never reached), 240 inner and 15 final fits, chosen as in the protocol above. Trees: median over folds and seeds. Time on a shared laptop.\par}
+\end{minipage}
 \end{table}
 
 \noindent\textbf{Results.} Adding the five ColBERT features to the 220 production features raises NDCG@5 by 0.97 points (95\% CI 0.52--1.42; paired $t$-test over queries, $p = 2.4\times10^{-5}$). It is better on 958 queries and worse on 784, and higher in all 5 folds. On their own the ColBERT features are much weaker (45.26), no better than the untrained maxsim score, yet in the combined model they account for 50.8\% of the total split gain, with maxsim the most-used feature (41.3\%). This matches \citet{dato2022istella22}: neural text scores rank poorly alone but are strong signals for a tree model.
