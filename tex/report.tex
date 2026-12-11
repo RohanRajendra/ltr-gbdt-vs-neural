@@ -134,7 +134,7 @@ Latent cross & $h_i \leftarrow (1+a_i)\odot h(x_i)$, with $a_i$ the attention ou
 
 % ---------------------------------------------------------------
 \section{Setup}
-The 2021 paper claims a new neural ranker (DASALC) has finally caught up with the classic tree-based ranker (LambdaMART, run with LightGBM). I tested that claim. I ran both models on 7 datasets, tuned both the same way (choosing settings on validation data only), and on the four large datasets trained the neural model three times (different random seeds) and averaged the runs. I checked which queries each model wins, whether combining them helps, how speed compares, and whether more data changes the picture. An additional experiment to test a suspected weakness of the neural model was also done.
+The 2021 paper claims a new neural ranker (DASALC) has finally caught up with the classic tree-based ranker (LambdaMART, run with LightGBM). I tested that claim. I ran both models on 7 datasets, tuned both the same way (choosing settings on validation data only; Table~\ref{tab:tuning}), and on the four large datasets trained the neural model three times (different random seeds) and averaged the runs. I checked which queries each model wins, whether combining them helps, how speed compares, and whether more data changes the picture. An additional experiment to test a suspected weakness of the neural model was also done.
 
 
 % ---------------------------------------------------------------
@@ -147,7 +147,9 @@ The 2021 paper claims a new neural ranker (DASALC) has finally caught up with th
 \noindent\textbf{Results.} On the other large datasets and on WEB10K the trees win, by the largest margin on Istella (Table~\ref{tab:main}). The paper's technique of adding random noise during training did not improve results with my 512-unit networks: comparing $\sigma{=}0$ with $\sigma{=}1.5$ in Table~\ref{tab:main} (ensembles where there are three runs), noise lowered test NDCG@5 on 6 of 7 datasets, by 1.3 (Yahoo) to 8.9 points (Istella); only MQ2008, a small dataset with one run, went up ($+3.9$). Without noise, longer training did not help either: the neural model reached its best validation score and stopped early on its own, and a longer budget moved its test NDCG@5 by 0.2 points at most.
 
 \begin{table}[h]
-\centering\footnotesize
+% Table 2 (left) beside the WEB30K tuning budget (right), as asked in the instructor's feedback.
+\begin{minipage}[t]{0.585\linewidth}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
 \caption{Test NDCG@5 ($\times 100$), mine vs.\ the paper \citep{qin2021neural}. DASALC: mean over 3 seeds, and ``ens'' = the seeds' scores averaged. $\sigma$ is the noise level. Queries with no relevant document are left out.}\label{tab:main}
 \begin{tabular}{@{}l rr rrr rr@{}}
 \toprule
@@ -166,6 +168,26 @@ MQ2008$^\dagger$ & 65.75 & --- & 59.91 & --- & 63.81 & --- & --- \\
 \end{tabular}
 
 {\footnotesize $^\dagger$ One DASALC run each, so no ensemble; the $\sigma{=}1.5$ column is that single run.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.395\linewidth}
+\centering\scriptsize
+% Sources: results/lgbm/MSLR-WEB30K_f1_g_*.json, results/dasalc/MSLR-WEB30K_f1_{p,long}_h*_s*.json
+% (train_sec, epochs, patience, gpu_name), configs/suites.py, selection in scripts/analyze.py (pick_dasalc).
+\caption{WEB30K tuning: what each model tried, its budget, and how the winner was chosen.}\label{tab:tuning}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.15\linewidth}LLL@{}}
+\toprule
+ & \textbf{Tried} & \textbf{Budget} & \textbf{Winner} \\
+\midrule
+Lambda\-MART & 12 configs: 3 leaf counts $\times$ 4 learning rates, 1 seed; each cut at 300/500/1000 trees & 1000 trees, no early stopping; 170 CPU-min (laptop) & Best validation NDCG@5 of 36 candidates \\
+\addlinespace
+DASALC & 6 configs, 14 runs, 1--3 seeds, over 2 rounds & Early stopping; caps of 30--200 epochs, 60--75 min per run; 277 GPU-min (T4, L4) & Best validation epoch; then, per noise level, best mean validation NDCG@5 of 3-seed configs \\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+{\raggedright CPU and GPU minutes are not comparable; only DASALC had a second round and 3 seeds per chosen config.\par}
+\end{minipage}
 \end{table}
 
 \needspace{5\baselineskip}
