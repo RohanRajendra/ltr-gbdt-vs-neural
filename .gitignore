@@ -221,7 +221,7 @@ __marimo__/
 
 # --- project-specific ---
 /data/*
-!/data/README.md
+/results_rerun/
 *.svm
 *.svm.gz
 *.tar.gz
