@@ -1,44 +1,110 @@
-# Dataset download guide
+# Getting the datasets
 
-Put every download in the OneDrive datasets folder (linked as `data/raw`). Never commit data.
+The datasets are not in this repo. All of them are free for non-commercial use, but each has its
+own license that you accept before downloading. Don't commit them or upload them anywhere public.
 
-## Status
-| Dataset | Status |
-|---|---|
-| Istella-S, Istella (full), Istella22, `test-svm-docIds.gz` | downloaded |
-| MSLR-WEB10K / WEB30K | downloaded |
-| MQ2007 / MQ2008 (LETOR 4.0) | downloaded |
-| Yahoo! C14B Set 1 | downloaded (Hugging Face) |
+## Which datasets you need
 
-## 1. MSLR-WEB10K and WEB30K
-1. Open https://www.microsoft.com/en-us/research/project/mslr/
-2. Accept the license agreement on the page.
-3. Download `MSLR-WEB10K.zip` (~1.2 GB) and `MSLR-WEB30K.zip` (~3.7 GB).
-4. Verify with `md5 <file>`:
-   - WEB10K: `97c5d4e7c171e475c91d7031e4fd8e79`
-   - WEB30K: `4beae4bee0cd244fc9b2aff355a61555`
-5. Unzip. Each has `Fold1`..`Fold5`, each with `train.txt`, `vali.txt`, `test.txt`.
+| Dataset | Used for | Download size |
+|---|---|---|
+| MSLR-WEB30K | Main comparison | 3.7 GB |
+| MSLR-WEB10K | Main comparison | 1.2 GB |
+| Yahoo! LTR Challenge, Set 1 | Main comparison | 441 MB |
+| Istella (full) | Main comparison | 1.3 GB |
+| Istella-S | Main comparison | 470 MB |
+| MQ2007, MQ2008 (LETOR 4.0) | Main comparison | 65 MB, 15 MB |
+| Istella22 | ColBERT extension only | 26.5 GB |
 
-Microsoft's server can be very slow. Start this first and let it run.
+To try the code first, start with MQ2008: it is the smallest and every script runs on it.
 
-## 2. MQ2007 / MQ2008 (LETOR 4.0)
-1. Open https://www.microsoft.com/en-us/research/project/letor-learning-rank-information-retrieval/
-2. Find "LETOR 4.0" and download `MQ2008.rar` and `MQ2007.rar`. Direct links may have moved, so use the page's links.
-3. The extraction script (section 4) unpacks the `.rar` files with macOS's built-in `bsdtar`, so nothing extra needs installing.
-4. Use the `Fold1..Fold5` folders. For supervised ranking, use the files with the 46 features.
+## Where to put them
 
-Fallback if the links are dead: ask me and I'll look for a mirror.
+Put every downloaded archive directly in `data/raw/`. If you keep large files somewhere else (an
+external drive, for example), make `data/raw` a link to that folder:
 
-## 3. Yahoo! Learning to Rank Challenge (C14B Set 1)
-1. Open https://huggingface.co/datasets/YahooResearch/Yahoo-Learning-to-Rank-Challenge/tree/main
-2. Download `yahoo-ltrc-c14-dataset.tgz` and `readme-yahoo-ltrc-c14-dataset.md`. The archive contains a nested `ltrc_yahoo.tar.bz2`.
-3. Use Set 1 (~20K train, ~3K valid, ~7K test queries).
+```bash
+ln -s /path/to/your/datasets data/raw
+```
 
-## 4. Extract
-Run from the repo root:
+The extraction script expects the file names given in the steps below. If a download has a
+different name, rename it.
 
-    ./scripts/extract_datasets.sh
+## Download steps
 
-This checks the MSLR MD5s and unpacks each archive into `data/raw/<name>/`. It is safe to re-run, because finished datasets are skipped. Istella22's inner `.gz` files stay compressed.
+### MSLR-WEB10K and MSLR-WEB30K
 
-In Finder, set the OneDrive `datasets` folder to "Always Keep on This Device" so files aren't moved to the cloud mid-training.
+1. Open https://www.microsoft.com/en-us/research/project/mslr/.
+2. Read and accept the online agreement linked on the page.
+3. Download both datasets from the OneDrive links. Save them as `MSLR-WEB10K.zip` and `MSLR-WEB30K.zip`.
+
+The extraction script checks their MD5 checksums against the ones on the page.
+
+### MQ2007 and MQ2008 (LETOR 4.0)
+
+1. Open https://www.microsoft.com/en-us/research/project/letor-learning-rank-information-retrieval/letor-4-0/.
+2. Read and accept the online agreement linked on the page.
+3. Open the OneDrive folder linked on the page and download `MQ2007.rar` and `MQ2008.rar`.
+   You don't need the `-semi`, `-agg` or `-list` versions.
+
+### Yahoo! Learning to Rank Challenge (Set 1)
+
+1. Open https://huggingface.co/datasets/YahooResearch/Yahoo-Learning-to-Rank-Challenge.
+2. Log in to Hugging Face and accept the dataset's terms.
+3. Under **Files and versions**, download the 441 MB archive (currently named `dataset (6).tgz`) and
+   `README.md`.
+4. Rename them to `yahoo-ltrc-c14-dataset.tgz` and `readme-yahoo-ltrc-c14-dataset.md`.
+
+### Istella (full) and Istella-S
+
+Both are on https://www.istella.ai/datasets/, as "Istella LETOR" and "Istella-S LETOR".
+
+1. Open each dataset's page.
+2. Tick the box to accept the license, then download.
+3. Save them as `istella-letor.tar.gz` and `istella-s-letor.tar.gz`.
+
+### Istella22 (only for the ColBERT extension)
+
+1. Open https://www.istella.ai/datasets/istella22-dataset/.
+2. Tick the box to accept the license, then download the dataset. Save it as `istella22.tar.gz`.
+3. On the same page, download the optional supplement `test-svm-docIds.gz` (7.7 MB). The extension
+   needs it to match each test row to its document text.
+
+If a download is not available on the site, contact the dataset's owners to request access.
+
+## Extract
+
+From the repo root:
+
+```bash
+./scripts/extract_datasets.sh
+```
+
+This checks the MSLR checksums and unpacks each archive into its own folder under `data/raw/`.
+It is safe to run again: finished datasets are skipped. Istella22's inner `.gz` files stay
+compressed, because the code reads them as they are.
+
+The script is written for macOS (it uses `md5` and `bsdtar`, which come with macOS). On Linux,
+change `md5 -q "$1"` in the script to `md5sum "$1" | cut -d' ' -f1`, and install `bsdtar`
+(package `libarchive-tools`).
+
+After extracting, `data/raw/` should contain:
+
+```
+data/raw/
+├── MSLR-WEB10K/Fold1 … Fold5/   train.txt, vali.txt, test.txt
+├── MSLR-WEB30K/Fold1 … Fold5/
+├── MQ2007/Fold1 … Fold5/
+├── MQ2008/Fold1 … Fold5/
+├── yahoo/                        set1.train.txt, set1.valid.txt, set1.test.txt, …
+├── istella/full/                 train.txt, test.txt
+├── istella-s/sample/             train.txt, vali.txt, test.txt
+└── istella22/                    train.svm.gz, valid.svm.gz, test.svm.gz, docs.jsonl.gz,
+                                  queries.test.jsonl.gz, queries.test.folds.tar.gz, test-svm-docIds.gz, …
+```
+
+## Notes
+
+- Full Istella has no validation split. The code holds out a seeded 10% of its training queries
+  (see `docs/PIPELINE.md`).
+- The first time a dataset is read, it is parsed and cached in `data/cache/`, which can take
+  several minutes for the large ones.
